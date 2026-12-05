@@ -397,6 +397,9 @@ button.cc-tile{cursor:pointer} button.cc-tile:hover{background:#323846} button.c
 @keyframes ccline{to{background-position:300% 0}}
 .cc-bar .sp{flex:1} .cc-bar b{color:#ece8df;font-weight:400;font-size:15px;margin-right:5px} .cc-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8fd0c4;margin-right:7px} .cc-dot.old{background:#dcbb85}
 @media (max-width:1000px){body.cc.cc-home #pane{display:block;height:auto}.cc-strip{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}.cc-board{grid-template-columns:1fr}.cc-panel{margin-bottom:12px}.cc-scroll{overflow:visible}body.cc #app{display:block}body.cc #app>.tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:10px 0}.cc-bar .who{display:none}}
+/* cc-sticky-fix */ body.cc #sticky{background:rgba(41,46,56,.97);bottom:44px;border-top:1px solid #3b4352;color:#ece8df}
+body.cc:has(#sticky:not([hidden])) #app{padding-bottom:140px}
+body.cc .btn[disabled]{opacity:.45}
 @media (prefers-reduced-motion:reduce){.cc-bar::before{animation:none}}
 </style>
 <script src="config.js"></script>
