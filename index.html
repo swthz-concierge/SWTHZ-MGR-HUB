@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>SWTHZ Scheduling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap">
+<style>
+:root{
+  --paper:#e9dfcc; --card:#ffffff; --ink:#141414; --muted:#5e574b; --line:#d3c5ab;
+  --bar:#141414; --bar-ink:#ffffff; --accent:#137c8b; --accent-soft:#d3eaed;
+  --ok:#0e6873; --ok-soft:#d3eaed; --warn:#7a5a1e; --warn-soft:#f3e8cf; --check:#141414;
+  --danger:#a33a2a; --danger-soft:#f5ded7;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 120px}
+.wrap.wide{max-width:1100px}
+h1,.label,.tab,.btn,.bar,.seg label,th{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em}
+h1{font-size:2.1rem;line-height:1;margin:0 0 4px;font-weight:800}
+.lead{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.box{border:2px solid var(--ink);border-radius:4px;padding:12px;background:var(--card);margin-bottom:12px}
+.label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+select,input[type=text],input[type=number],input[type=time],input[type=date],textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer;background:var(--card);font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.05rem}
+.chip input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.chip:has(input:checked){border-color:var(--ink)}
+.optin{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:.88rem;color:var(--muted);cursor:pointer}
+.optin b{color:var(--ink)}
+.optin a{color:var(--accent)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.calall{margin:4px 0 8px}
+a.btn{text-decoration:none;display:inline-block}
+.optin input{width:20px;height:20px;accent-color:var(--accent);margin:1px 0 0;flex:none}
+.optform{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.optform .ot{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:.95rem;margin-bottom:6px}
+.optform input[type=tel]{width:100%;max-width:280px;box-sizing:border-box;font:inherit;padding:8px 10px;border:1.5px solid var(--ink);border-radius:4px}
+.osm{font-size:.82rem;color:var(--muted);margin:4px 0 0}.lnk{background:none;border:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
+.optform .btn{margin-top:12px}
+.tabs{display:flex;border-bottom:2px solid var(--ink);margin:18px 0;gap:4px}
+.tab{flex:1;background:none;border:none;color:var(--muted);font-size:1.1rem;font-weight:700;padding:10px 4px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{display:inline-block;min-width:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:#fff;font-size:.8rem;margin-left:4px}
+.bar{background:var(--bar);color:var(--bar-ink);font-weight:700;text-align:center;font-size:1.1rem;padding:5px 10px;margin:22px 0 10px}
+.btn{border:2px solid var(--accent);background:var(--accent);color:#fff;font-weight:800;font-size:1.05rem;padding:8px 16px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.small{font-size:.85rem;padding:4px 10px}
+.btn.red{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.day{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.day .d{flex:1;min-width:0;font-weight:600}
+.day .d small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.day.wkstart{border-top:2px solid var(--ink);margin-top:6px}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;flex:none}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:6px 10px;font-weight:700;font-size:.9rem;cursor:pointer;border-left:1.5px solid var(--ink);min-width:44px;text-align:center}
+.seg label:first-of-type{border-left:none}
+.seg input:checked+label{background:var(--ink);color:var(--paper)}
+.seg input[value=off]:checked+label{background:var(--danger);border-color:var(--ink);color:#fff}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:-3px}
+@media (max-width:420px){.seg label{padding:6px 7px;min-width:38px}}
+.stoggle{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.tday{border-bottom:1px solid var(--line);padding:10px 4px}
+.tday .td{font-weight:700;margin-bottom:4px}
+.tblk{display:flex;gap:10px;align-items:baseline;padding:2px 0}
+.tblk .tb{font-family:var(--display);font-weight:700;width:30px;flex:none;color:var(--muted)}
+.tblk .tn{display:flex;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.who small{color:var(--muted);font-size:.8rem}
+.who.me{background:var(--accent);color:#fff;padding:0 6px;border-radius:3px;font-weight:700}.who.me small{color:#fff}
+@media (max-width:480px){.tabs{gap:2px}.tab{font-size:.8rem;padding:8px 2px;flex:1 1 auto;letter-spacing:0}}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.row2{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:start}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
+.item{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.item .t{flex:1;min-width:0}
+.item .t small{display:block;color:var(--muted);font-size:.85rem}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:10px;background:var(--line);color:var(--ink);letter-spacing:.03em}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--danger-soft);color:var(--danger)}
+.empty{color:var(--muted);padding:14px 4px}
+.msg{padding:10px 12px;border-radius:4px;margin:10px 0;font-weight:600}
+.msg.ok{background:var(--ok-soft);color:var(--ok)}.msg.bad{background:var(--danger-soft);color:var(--danger)}.msg.info{background:var(--warn-soft);color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:4px;font-weight:600;z-index:20;max-width:90vw}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--ink);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.sticky .in{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sticky .in .grow{flex:1;min-width:0;font-size:.9rem;color:var(--muted)}
+/* manager grid */
+.mgrbar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.gday{border:1.5px solid var(--line);border-radius:4px;background:var(--card);margin-bottom:8px;padding:8px 10px}
+.gday.wkstart{border-top:3px solid var(--ink)}
+.gday h3{margin:0 0 6px;font-family:var(--display);text-transform:uppercase;font-size:1.05rem;letter-spacing:.04em}
+.gday h3 small{font-family:var(--body);text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;font-size:.8rem;margin-left:6px}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.blocks{grid-template-columns:1fr}}
+.blk .label{margin-bottom:4px}
+.slot{display:flex;gap:6px;margin-bottom:5px}
+.slot select{flex:1;min-width:0;padding:6px 8px}
+.slot input[type=time]{width:112px;flex:none;padding:6px}
+.slot.warn select{border-color:var(--warn);background:var(--warn-soft)}
+.slot.bad select{border-color:var(--danger);background:var(--danger-soft)}
+.side{position:sticky;top:10px}
+.side table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.side td,.side th{padding:4px 5px;border-bottom:1px solid var(--line);text-align:right}
+.side td:first-child,.side th:first-child{text-align:left}
+.side th{font-size:.8rem;color:var(--muted)}
+td.over{color:var(--danger);font-weight:700}
+.av{overflow-x:auto}
+.av table{border-collapse:collapse;font-size:.85rem;min-width:720px;width:100%}
+.av th,.av td{border:1px solid var(--line);padding:4px 5px;text-align:center}
+.av td:first-child,.av th:first-child{text-align:left;white-space:nowrap}
+.c-any{background:var(--ok-soft);color:var(--ok)}.c-off{background:var(--danger-soft);color:var(--danger)}.c-am,.c-pm{background:var(--warn-soft);color:var(--warn)}
+.legend{font-size:.82rem;color:var(--muted);margin:6px 0}
+/* hub */
+.glance{display:grid;grid-template-columns:1fr;gap:12px;margin:8px 0}
+.glance.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.glance.three{grid-template-columns:1fr}}
+.gcard{border:2px solid var(--ink);border-radius:4px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:10px}
+.glance:not(.three) .gcard{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.glance:not(.three) .gcard{grid-template-columns:1fr}}
+.gcard h3{margin:0;font-family:var(--display);text-transform:uppercase;font-size:1.3rem;letter-spacing:.04em}
+.gcard .btn{align-self:flex-start}
+.gsec .label{border-bottom:1.5px solid var(--ink);padding-bottom:3px}
+.kv{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.under{color:var(--danger)!important;font-weight:700}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 6px}
+.nums div{background:var(--paper);border-radius:4px;padding:6px;text-align:center}
+.nums b{display:block;font-family:var(--display);font-size:1.6rem;line-height:1}
+.nums small{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+button.linkish{border:none;cursor:pointer;font-family:inherit}
+.hcols{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+@media (max-width:900px){.hcols{grid-template-columns:1fr}.hcols>div:last-child{order:-1}}
+.tdh{font-family:var(--display);text-transform:uppercase;font-weight:700;letter-spacing:.04em;margin:12px 0 4px;color:var(--muted)}
+.tdh.today{color:var(--accent)}
+.hitem{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--line);border-radius:4px;padding:8px 10px;margin-bottom:6px}
+.hitem .t{flex:1;min-width:0}.hitem .t small{display:block;color:var(--muted);font-size:.84rem}
+.hitem input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.hitem .dot{width:12px;height:12px;border-radius:50%;background:var(--line);margin-top:5px;flex:none}
+.hitem.t-task{border-left-color:var(--ink)}.hitem.t-event{border-left-color:var(--accent)}.hitem.t-event .dot{background:var(--accent)}
+.hitem.t-promo{border-left-color:#c4801b}.hitem.t-promo .dot{background:#c4801b}.hitem.t-deadline{border-left-color:var(--danger)}.hitem.t-deadline .dot{background:var(--danger)}
+.hitem.done b{text-decoration:line-through;color:var(--muted)}.hitem.over{background:var(--danger-soft)}
+.pill.ty{background:transparent;border:1px solid var(--line)}
+.x{border:none;background:none;font-size:1.3rem;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+.add summary{cursor:pointer;font-family:var(--display);text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.add[open] summary{margin-bottom:10px}
+details.box.add{margin-top:12px}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}.fgrid.two{grid-template-columns:1fr 1fr;margin-top:6px}
+@media (max-width:600px){.fgrid{grid-template-columns:1fr 1fr}}
+.bonus small{color:var(--muted);display:block;font-size:.8rem;margin-top:6px}
+.bgoal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+.bgoal div{background:var(--paper);border-radius:4px;padding:8px}
+.bgoal b{display:block;font-family:var(--display);font-size:1.8rem;line-height:1;color:var(--accent)}
+.bgoal span{display:block;font-weight:700;font-size:.85rem;margin-top:2px}
+.bgoal small{margin-top:2px;font-size:.76rem}
+.btab{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px;font-variant-numeric:tabular-nums}
+.btab th{font-family:var(--display);text-transform:uppercase;font-size:.75rem;color:var(--muted);text-align:left;border-bottom:1.5px solid var(--ink);padding:3px 4px}
+.btab td{padding:3px 4px;border-bottom:1px solid var(--line)}.btab td:last-child,.btab th:last-child{text-align:right}
+.btab tr.dim td{color:var(--muted)}
+.bteams{display:grid;grid-template-columns:1fr;gap:12px}.bteams.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.bteams.three{grid-template-columns:1fr}}
+.links .lsec,.lsec{font-family:var(--display);text-transform:uppercase;font-weight:700;letter-spacing:.05em;font-size:.82rem;color:var(--muted);margin:12px 0 4px}
+.lnk{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;padding:5px 0;border-bottom:1px solid var(--line)}
+.lnk a{color:var(--accent);font-weight:600;text-decoration:none}.lnk a:hover{text-decoration:underline}
+.lnk small{flex-basis:100%;color:var(--muted);font-size:.8rem}.lnk .x{margin-left:auto}
+.links details{margin-top:12px}
+.dfold{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:4px 12px 8px;margin:10px 0}
+.dlink{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
+.dlink:last-child{border-bottom:none}.dlink:hover{color:var(--accent)}.dlink span{color:var(--accent);flex:none}
+#dq{margin:4px 0 6px}
+.kbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.kbar select{width:auto;flex:1;min-width:200px;max-width:320px}
+.seg2{display:flex;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg2 button{border:none;background:var(--card);font-family:var(--display);text-transform:uppercase;font-weight:700;letter-spacing:.04em;padding:8px 14px;cursor:pointer;font-size:.95rem}
+.seg2 button.on{background:var(--ink);color:var(--card)}
+.ktiles{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:8px 0}
+@media (max-width:1000px){.ktiles{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.ktiles{grid-template-columns:repeat(2,1fr)}}
+.ktile{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.ktile small{font-family:var(--display);text-transform:uppercase;font-weight:700;letter-spacing:.05em;color:var(--muted);font-size:.8rem}
+.ktile b{font-family:var(--display);font-size:2rem;line-height:1.05}
+.ktile em{font-style:normal;color:var(--muted);font-size:.78rem}
+.dl{font-size:.8rem;font-weight:700;white-space:nowrap}.dl.up{color:var(--ok)}.dl.down{color:var(--danger)}.dl.eq{color:var(--muted);font-weight:500}
+.ktab td{text-align:left}.ktab td b{font-variant-numeric:tabular-nums}
+@media (max-width:480px){.tabs:has(.tab:nth-child(5)) .tab{font-size:.7rem;min-width:0;padding:8px 1px}}
+@media (max-width:640px){.tabs:has(.tab:nth-child(6)){overflow-x:auto;scrollbar-width:none;gap:0}.tabs:has(.tab:nth-child(6))::-webkit-scrollbar{display:none}.tabs:has(.tab:nth-child(6)) .tab{flex:0 0 auto;font-size:.85rem;padding:8px 10px;white-space:nowrap}}
+.nps-ok{color:var(--ok)}
+.rvcols{display:grid;grid-template-columns:1fr;gap:12px}.rvcols.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.rvcols.three{grid-template-columns:1fr}}
+.rvsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}
+.rvsum div{background:var(--paper);border-radius:4px;padding:6px;text-align:center}
+.rvsum b{display:block;font-family:var(--display);font-size:1.5rem;line-height:1}
+.rvsum small{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.03em}
+.rv{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;background:var(--paper);border-radius:0 4px 4px 0}
+.rv.t-promoter{border-left-color:var(--ok)}.rv.t-passive{border-left-color:#c4801b}.rv.t-detractor{border-left-color:var(--danger);background:var(--danger-soft)}
+.rvh{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rv small{color:var(--muted);font-size:.78rem}.rv p{margin:4px 0 0;font-size:.9rem}
+.hitem .t small a{color:var(--accent)}.hitem .t small a.zoom{color:#fff;margin-left:6px;vertical-align:middle;text-decoration:none}
+table.eost{min-width:560px}table.eost td{font-variant-numeric:tabular-nums}
+/* ===== SWTHZ brand theme (matches swthz.com): ivory + black, sand accent, light geometric type ===== */
+:root{
+  --paper:#f8f7f2; --card:#ffffff; --ink:#161616; --muted:#7e7f82; --line:#e5e0d7;
+  --bar:#161616; --bar-ink:#f8f7f2; --accent:#9a7553; --accent-soft:#f3ebe1; --tan:#cba481; --tan-hi:#d8b796;
+  --ok:#4c7657; --ok-soft:#e9f0e8; --warn:#8a6830; --warn-soft:#f6efe0; --check:#161616;
+  --danger:#a2493b; --danger-soft:#f7e8e3;
+  --display:"Montserrat","Helvetica Neue",Arial,sans-serif;
+  --body:"Montserrat","Helvetica Neue",Arial,sans-serif;
+}
+body{font-size:15px;line-height:1.55;letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+.wrap{padding-top:34px}
+h1,.label,.tab,.btn,.bar,.seg label,th{letter-spacing:.14em}
+h1{font-weight:300;font-size:2.35rem;letter-spacing:.06em;line-height:1.05;margin-bottom:8px}
+.lead{font-weight:300;font-size:.95rem;letter-spacing:.02em}
+.box,.gcard,.ktile,.gday,.dfold{border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(22,22,22,.03),0 10px 30px rgba(22,22,22,.04)}
+.box,.gcard{padding:18px}
+.label{font-weight:500;font-size:.7rem;color:var(--muted);letter-spacing:.18em}
+select,input[type=text],input[type=number],input[type=time],input[type=date],input[type=tel],textarea,.optform input[type=tel]{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+select:focus,input:focus,textarea:focus{border-color:var(--tan);outline:none;box-shadow:0 0 0 3px rgba(203,164,129,.22)}
+:focus-visible{outline:2px solid var(--tan)}
+.btn{background:var(--tan);border:1px solid var(--tan);color:#161616;border-radius:999px;font-weight:500;font-size:.74rem;letter-spacing:.16em;padding:11px 24px;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:var(--tan-hi);border-color:var(--tan-hi)}
+.btn.ghost{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.small{font-size:.66rem;padding:7px 15px;letter-spacing:.14em}
+.btn.red{background:var(--tan);border-color:var(--tan);color:#161616}
+.tabs{border-bottom:1px solid var(--line);margin:26px 0 22px}
+.tab{font-size:.72rem;font-weight:500;letter-spacing:.18em;color:var(--muted);padding:14px 4px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--tan)}
+.tab .n{background:var(--tan);color:#161616;font-weight:600;letter-spacing:0}
+.bar{background:var(--bar);color:var(--bar-ink);font-weight:400;font-size:.74rem;letter-spacing:.28em;padding:12px 14px;border-radius:12px;margin:28px 0 14px}
+.chip{border:1px solid var(--line);border-radius:999px;font-weight:500;font-size:.72rem;letter-spacing:.14em;padding:9px 16px}
+.chip:has(input:checked){border-color:var(--tan);background:var(--accent-soft)}
+.chip input,.optin input,.hitem input{accent-color:var(--accent)}
+.optin{font-weight:300}.optin b{font-weight:600}
+.optform .ot,.tdh,.lsec,.links .lsec,.add summary{font-weight:500;font-size:.7rem;letter-spacing:.18em}
+.seg{border:1px solid var(--line);border-radius:999px;background:#fff}
+.seg label{font-weight:500;font-size:.66rem;letter-spacing:.12em;border-left:1px solid var(--line);padding:7px 11px}
+.seg input:checked+label{background:var(--ink);color:var(--paper)}
+.seg input[value=off]:checked+label{background:var(--danger);color:#fff}
+.seg2{border:1px solid var(--line);border-radius:999px;background:#fff}
+.seg2 button{font-weight:500;font-size:.68rem;letter-spacing:.16em;padding:10px 18px;background:transparent}
+.seg2 button.on{background:var(--ink);color:var(--paper)}
+.day{padding:10px 4px}.day .d{font-weight:500}.day.wkstart{border-top:1px solid var(--ink)}
+.gday.wkstart{border-top:2px solid var(--ink)}
+.gday h3,.gcard h3{font-weight:400;letter-spacing:.2em;font-size:.95rem}
+.gday h3{font-size:.8rem}
+.gsec .label{border-bottom:1px solid var(--line);padding-bottom:6px}
+.pill{font-weight:600;font-size:.6rem;letter-spacing:.12em;padding:3px 9px;border-radius:999px;white-space:nowrap}.kv span:first-child{min-width:0}
+.nums div,.bgoal div,.rvsum div{border-radius:12px;padding:10px 6px}
+.nums b,.ktile b,.bgoal b,.rvsum b{font-weight:300;letter-spacing:-.01em}
+.nums b{font-size:1.9rem}.ktile b{font-size:2.2rem}
+.nums small,.rvsum small,.ktile small,.btab th,.side th{font-weight:500;font-size:.62rem;letter-spacing:.16em}
+.ktile{padding:14px 16px}
+.kv{padding:6px 0;font-size:.86rem}.kv b{font-weight:600}
+.msg{border-radius:12px;font-weight:500}
+.toast{border-radius:999px;font-weight:500;letter-spacing:.02em;padding:12px 22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.sticky{border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(22,22,22,.06);background:rgba(255,255,255,.96);backdrop-filter:blur(6px)}
+.hitem{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px}
+.hitem.t-promo{border-left-color:var(--tan)}.hitem.t-promo .dot{background:var(--tan)}
+.rv{border-radius:0 12px 12px 0}.rv.t-passive{border-left-color:var(--tan)}
+.who.me{background:var(--tan);color:#161616}.who.me small{color:#161616}
+.lnk a,.optin a,.dlink span,.hitem .t small a{color:var(--accent)}
+.dlink{font-weight:400}
+.av th,.av td{border-color:var(--line)}
+.side th,.btab th{color:var(--muted)}
+.btab th{border-bottom:1px solid var(--ink)}
+.empty{font-weight:300}
+.legend{font-weight:300}
+div.lnk{text-decoration:none;cursor:default;font-weight:400}div.lnk small{text-decoration:none}
+@media (max-width:480px){.tab{font-size:.62rem;letter-spacing:.1em}h1{font-size:1.85rem}}
+@media (max-width:640px){.tabs:has(.tab:nth-child(6)) .tab{font-size:.66rem;padding:12px 12px}}
+.cklist{display:grid;grid-template-columns:1fr;gap:12px}.cklist.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.cklist.three{grid-template-columns:1fr}}
+.ck{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(22,22,22,.03),0 10px 30px rgba(22,22,22,.04)}
+.ckh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.ckh b{font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}.ckh span{color:var(--muted);font-size:.78rem}
+.ckq{margin-top:10px}.ckq p,.ckr p{margin:3px 0 0;white-space:pre-wrap;font-size:.92rem}
+.ckr{margin-top:12px;background:var(--accent-soft);border-left:3px solid var(--tan);border-radius:0 12px 12px 0;padding:10px 12px}
+.ckrep{margin-top:10px}.ckrep summary,.ckpast summary{cursor:pointer;font-weight:500;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.ckrep textarea{margin:8px 0}
+.stxs{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 4px}.stc{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer}.stc input{width:18px;height:18px}.ckform textarea{margin:4px 0 12px}
+.ckmiss{background:transparent;box-shadow:none;border-style:dashed}
+.ckpast{margin:4px 0 18px}
+.rev{margin:4px 0 12px}.revh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.revh b{font-weight:300;font-size:1.9rem;letter-spacing:-.01em}.revh span{color:var(--muted);font-size:.82rem}
+.rev .track{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 6px}.rev .fill{height:100%;background:var(--tan)}.rev .fill.ok{background:var(--ok)}
+.rev small{color:var(--muted);font-size:.78rem}.btab td.hit{color:var(--ok);font-weight:600}.ckpast[open] summary{margin-bottom:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#splash{position:fixed;inset:0;z-index:1000;background:#000;color:#f8f7f2;display:flex;align-items:center;justify-content:center;padding:40px 24px;overflow-y:auto;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;transition:opacity .8s ease,visibility .8s ease}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-in{max-width:640px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center}
+#splash .sp-in>*{opacity:0;animation:spIn 1.3s cubic-bezier(.22,.61,.36,1) forwards}
+#splash .sp-in>:nth-child(1){animation-delay:.25s}#splash .sp-in>:nth-child(2){animation-delay:.85s}#splash .sp-in>:nth-child(3){animation-delay:1.05s}#splash .sp-in>:nth-child(4){animation-delay:1.5s}#splash .sp-in>:nth-child(5){animation-delay:2s}#splash .sp-in>:nth-child(6){animation-delay:2.35s}
+#splash .sp-rule{transform-origin:center}
+@keyframes spIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.sp-app>*:not(#splash){animation:spApp .9s ease both}
+@keyframes spApp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#splash .sp-logo{width:min(250px,62vw);height:auto;display:block}
+#splash .sp-word{font-weight:300;letter-spacing:.32em;font-size:2.6rem;padding-left:.32em}
+#splash .sp-rule{width:46px;height:1px;background:#cba481;margin:34px 0 22px}
+#splash .sp-page{font-size:.74rem;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:#cba481;font-weight:500}
+#splash .sp-q{margin:38px 0 20px;font-weight:300;font-size:clamp(1.2rem,3.4vw,1.7rem);line-height:1.55;letter-spacing:.01em;color:#f8f7f2;quotes:"\201C" "\201D"}
+#splash .sp-q::before{content:open-quote}#splash .sp-q::after{content:close-quote}
+#splash .sp-date{font-size:.64rem;letter-spacing:.26em;padding-left:.26em;text-transform:uppercase;color:#8d8e90}
+#splash .sp-btn{margin-top:44px;background:transparent;color:#f8f7f2;border:1px solid #f8f7f2;border-radius:999px;padding:15px 50px 15px calc(50px + .32em);font:500 .74rem "Montserrat","Helvetica Neue",Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+#splash .sp-btn:hover,#splash .sp-btn:focus-visible{background:#cba481;border-color:#cba481;color:#000;outline:none}
+body.sp-lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){#splash,#splash .sp-in>*,body.sp-app>*{transition:none!important;animation:none!important;opacity:1!important}}
+</style>
+<div id="splash" role="dialog" aria-modal="true" aria-labelledby="spPage"><div class="sp-in">
+<img class="sp-logo" src="https://sweathouz.com/wp-content/uploads/2024/10/swthz-w-1024x265-1.webp" alt="SWTHZ" onerror="this.outerHTML='<div class=&quot;sp-word&quot;>SWTHZ</div>'">
+<div class="sp-rule"></div><div class="sp-page" id="spPage"></div>
+<blockquote class="sp-q" id="spQ"></blockquote><div class="sp-date" id="spDate"></div>
+<button class="sp-btn" id="spGo" type="button">Enter</button></div></div>
+<script>(function(){
+  var S={"asm": {"page": "Assistant Studio Manager", "q": ["Lead from the front: the team copies what you do, not what you say.", "Great assistants make great managers better.", "Every shift you lead is a chance to train someone.", "Set the standard on the slow days, and the busy days take care of themselves.", "Coach one thing at a time, and coach it every day.", "The best way to sell is to believe in what you're offering. Show the team how.", "Notice the small things before guests do.", "Be the calm one when the studio gets busy.", "Your energy at the front desk becomes the team's energy.", "Praise effort out loud. Fix mistakes quietly.", "A great tour is a story, not a list of features.", "Ask for the sale with confidence, and teach others to do the same.", "Consistency builds trust: same standards, every shift.", "When something's off, say so early and bring a solution.", "Training isn't a meeting. It's every interaction on the floor.", "Know your numbers, and help your team know theirs.", "Follow up today on what you noticed yesterday.", "A clean studio and a warm welcome sell more than any promo.", "Make it easy for your manager to say yes: be prepared.", "Leaders own the outcome, not just their tasks.", "Teach the why, not just the how.", "Raise the bar by example before you raise it by words.", "Small wins, celebrated often, build big momentum.", "Every guest should leave wanting to come back. Make sure of it.", "Hold yourself to the standard you expect from others.", "Listen to your team; the best ideas often come from the front desk.", "Show up prepared, stay curious, finish strong.", "Help one teammate get better today.", "Accountability starts with you, then spreads.", "The details you check today prevent the problems of tomorrow.", "Leadership is earned one shift at a time."]}, "staff": {"page": "Scheduling", "q": ["Showing up is the first promise you make to your team.", "Consistency beats intensity. Be someone the team can count on.", "Your availability is a commitment. Make it one you can keep.", "Great teams are built on people who show up when they said they would.", "Hard work in quiet moments becomes success in visible ones.", "Be reliable today. Opportunities follow the dependable.", "The schedule works when everyone owns their part.", "Pick up a shift, lift up a teammate.", "Every shift is a chance to make someone's day better.", "On time is a form of respect.", "Plan your week with intention, and show up with energy.", "Momentum comes from doing the basics well, every single day.", "Communicate early. A heads-up is a gift to your team.", "Effort is the one thing that's always in your control.", "Small wins every shift become big results every month.", "Be the teammate you'd want covering your shift.", "Commit fully to the hours you choose.", "Consistency is what transforms average into excellent.", "Your energy at the front desk sets the tone for every guest.", "Show up, step up, follow through.", "Discipline is choosing what you want most over what you want now.", "Good habits on the schedule make great days in the studio.", "Flexibility helps the team. Follow-through earns its trust.", "Hard work is never wasted. It builds the next opportunity.", "Make today's shift one you're proud of.", "Teams win when everyone carries their share.", "Progress, not perfection. Just keep showing up.", "Your reliability is your reputation.", "The best way to grow is to keep showing up ready.", "A great studio runs on people who keep their word.", "Bring your best to every hour you're scheduled."]}, "mgr": {"page": "Manager Hub", "q": ["Your team will rise to the standard you set, not the one you talk about.", "Lead the shift you would want to work.", "People remember how you made them feel long after they forget the schedule.", "Clear expectations are a kindness. Unclear ones are a trap.", "Praise in public, coach in private, and do both often.", "The best managers make everyone around them better, then step out of the spotlight.", "Listen first. The answer is usually in the room.", "Trust is built in small moments and spent in big ones. Keep making deposits.", "Your calm is contagious. So is your stress. Choose which one to spread.", "Great teams aren't managed into existence. They're grown, one conversation at a time.", "Hold the standard kindly and consistently. Both words matter.", "Catch someone doing something right today, and tell them.", "Develop people, and the numbers follow.", "A good leader takes a little more of the blame and a little less of the credit.", "Don't just assign the task. Explain the why behind it.", "The culture of a studio is whatever its manager tolerates.", "Feedback is a gift. Give it often and receive it gracefully.", "Your job is not to have every answer. It is to build a team that finds them.", "Recognition costs nothing and returns everything.", "Show up early, stay steady, and lead from the front.", "Invest in your people on the slow days so they shine on the busy ones.", "Coach the person, not just the problem.", "Consistency from the top creates confidence at every level.", "Every guest experience starts with how you treat your team.", "Make it easy for people to do the right thing.", "Small check-ins prevent big problems.", "Be the reason someone wants to come to work today.", "Delegate the work, never the responsibility.", "Celebrate progress, not just perfection.", "Ask your team what would make their shift better, then act on it.", "Leadership is a daily practice, not a title."]}}, mode=((function(){var q=new URLSearchParams(location.search),v=q.get('v');return v==='asm'||v==='mgr'?v:(q.get('k')?'mgr':'staff');})()), cfg=S[mode];
+  var now=new Date(), az=new Date(now.toLocaleString('en-US',{timeZone:'America/Phoenix'}));
+  var day=Math.floor(Date.UTC(az.getFullYear(),az.getMonth(),az.getDate())/864e5);
+  document.getElementById('spPage').textContent=cfg.page;
+  document.getElementById('spQ').textContent=cfg.q[day%cfg.q.length];
+  document.getElementById('spDate').textContent="Today's thought \u00b7 "+az.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  var sp=document.getElementById('splash'), go=document.getElementById('spGo');
+  document.body.classList.add('sp-lock'); setTimeout(function(){try{go.focus()}catch(e){}},50);
+  function enter(){ if(sp.classList.contains('out'))return; sp.classList.add('out'); document.body.classList.remove('sp-lock'); document.body.classList.add('sp-app'); document.removeEventListener('keydown',key); setTimeout(function(){sp.remove()},900); }
+  function key(e){ if(e.key==='Enter'){e.preventDefault();enter();} }
+  go.addEventListener('click',enter); document.addEventListener('keydown',key);
+})();</script>
+
+<div class="wrap" id="app"><p class="lead">Loading…</p></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="config.js"></script>
+<script>
+const K = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+let BOOT = null;
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function d(iso){ const p = iso.split('-').map(Number); return new Date(p[0], p[1]-1, p[2], 12); }
+function addDays(iso, n){ const x = d(iso); x.setDate(x.getDate()+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function pretty(iso, withDay){ const x = d(iso); return (withDay ? DOW[x.getDay()]+', ' : '') + MON[x.getMonth()] + ' ' + x.getDate(); }
+function days(p){ const out = []; for (let i = 0; i < 14; i++) out.push(addDays(p.start, i)); return out; }
+function isWeekend(iso){ const g = d(iso).getDay(); return g === 0 || g === 6; }
+function t12(h){ if (!h) return ''; const [a,b] = h.split(':').map(Number); return (a%12||12) + (b ? ':'+String(b).padStart(2,'0') : '') + (a < 12 ? 'a' : 'p'); }
+function mins(h){ const [a,b] = h.split(':').map(Number); return a*60+b; }
+function hrs(s, e){ return Math.max(0, (mins(e) - mins(s)) / 60); }
+function def(studio, iso, block){ return BOOT.hours[studio][isWeekend(iso) ? 'we' : 'wk'][block]; }
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); }
+// GitHub-hosted site: every action goes to the same server functions through the JSON connector (config.js holds its address).
+function call(fn, ...args){
+  if (!window.SWTHZ_API) return Promise.reject(new Error('This site isn\'t connected yet. Add the connector link to config.js.'));
+  return fetch(window.SWTHZ_API + '?page=api', { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' })
+    .then(r => { if (!r.ok) throw new Error('The server didn\'t answer (' + r.status + '). Try again.'); return r.json(); })
+    .then(o => { if (!o || !o.ok) throw new Error((o && o.error) || 'Something went wrong.'); return o.result; });
+}
+/* ======== Studio pulse: leads, members and tickets sent over from the Command Center ======== */
+function pulseAgo(iso){ const s = (Date.now() - new Date(iso)) / 1000; if (!iso || isNaN(s)) return ''; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' hr ago' : Math.round(s / 86400) + ' days ago'; }
+function pulseMin(m){ return m == null ? '–' : m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
+function pulse(scope){
+  call('getPulse', K, scope).then(list => {
+    const pane = $('#pane'); if (!pane || !list || !list.length) return;
+    const old = $('#pulse'); if (old) old.remove();
+    const all = list.length > 1;
+    const kv = (a, b) => '<div class="kv"><span>' + a + '</span>' + b + '</div>';
+    const pill = (cls, t) => '<span class="pill ' + cls + '">' + esc(t) + '</span>';
+    const names = (arr, fn) => arr && arr.length ? '<p class="lead" style="margin:2px 0 8px">' + arr.slice(0, 8).map(fn).join(' · ') + (arr.length > 8 ? ' · +' + (arr.length - 8) + ' more' : '') + '</p>' : '';
+    const cards = list.map(p => {
+      const d = p.data || {}, L = d.leads || {}, M = d.members || {}, T = d.tickets || [];
+      const stale = !p.updated || Date.now() - new Date(p.updated) > 3 * 3600e3;
+      const w = L.waiting || [], oldest = w.reduce((n, x) => Math.max(n, x.waitMin || 0), 0);
+      return '<div class="gcard">' + (all ? '<h3>' + esc(p.studio) + '</h3>' : '') +
+        '<div class="gsec"><span class="label">Leads · AXLE</span>' +
+          kv('Waiting for a first reply', w.length ? pill(oldest >= 60 ? 'bad' : 'warn', w.length + ' waiting · oldest ' + pulseMin(oldest)) : pill('ok', 'None waiting')) +
+          names(w, x => esc(x.name) + ' ' + pulseMin(x.waitMin)) +
+          kv('Contacted today', '<b>' + (L.contactedToday == null ? '–' : L.contactedToday) + ' of ' + (L.leadsToday == null ? '–' : L.leadsToday) + '</b>') +
+          kv('Typical first reply, 7 days', '<b>' + pulseMin(L.typicalMin) + '</b>') +
+          kv('Calls today', '<b>' + (L.callsToday == null ? '–' : L.callsToday) + '</b>') + '</div>' +
+        '<div class="gsec"><span class="label">Members · The Houz</span>' +
+          kv('Booked today', '<b>' + (M.booked == null ? '–' : M.booked + ' · ' + (M.intros || 0) + ' intros · ' + (M.checkedIn || 0) + ' in') + '</b>') +
+          kv('In today and need a word', (M.flagged || []).length ? pill('warn', M.flagged.length + ' flagged') : pill('ok', 'None')) +
+          names(M.flagged, x => esc(x.time) + ' ' + esc(x.name) + ' (' + esc(x.flags) + ')') +
+          kv('Declined cards', (M.declined || []).length ? pill('bad', '$' + Math.round(M.declinedTotal || 0).toLocaleString() + ' · ' + M.declined.length + ' members') : pill('ok', 'None')) +
+          names(M.declined, x => esc(x.name) + (x.amount ? ' $' + esc(x.amount) : '')) +
+          kv('Cancelled, last 7 days', '<b>' + (M.cancels7 == null ? '–' : M.cancels7) + '</b>') +
+          kv('Outreach done today', '<b>' + (M.doneToday == null ? '–' : M.doneToday) + '</b>') + '</div>' +
+        '<div class="gsec"><span class="label">Open tickets · Prospr</span>' +
+          (T.length ? T.slice(0, 6).map(t => kv(esc(t.title), pill(t.overdue ? 'bad' : 'warn', (t.type || 'Ticket') + (t.overdue ? ' · overdue' : '')))).join('') : kv('Tickets', pill('ok', 'None open'))) + '</div>' +
+        '<p class="lead" style="margin:6px 0 0">' + (stale ? 'These numbers are old: ' : 'Updated ') + esc(pulseAgo(p.updated)) + (stale ? '. Jake\'s Command Center may be offline.' : '') + '</p></div>';
+    }).join('');
+    const box = document.createElement('div'); box.id = 'pulse';
+    box.innerHTML = '<div class="box"><span class="label">Studio pulse: leads, members and tickets</span><div class="glance' + (all ? ' three' : '') + '">' + cards + '</div></div>';
+    const quick = pane.querySelector('.quick'); if (quick) quick.after(box); else pane.prepend(box);
+  }).catch(() => {});
+}
+// Training & Development articles from Prospr Resources (SWTHZ HQ), pulled Oct 28, 2026. Links open in Prospr (managers sign in with their own Prospr login).
+const DOCS = [["Launch Training Print", [["30 Second Pitch", 30008], ["Employee Post-Training Development Checklist", 30003], ["Intro Session & Suite Tour Checklist", 30009], ["Launch Training Acknowledgment Form & Agenda", 30002], ["Launch Training Studio Checklist", 30005], ["RLT Info Sheet", 30004], ["SWTHZ Science Quiz", 30006], ["Telephone Inquiry Checklist", 30007], ["Telephone Inquiry Script", 30001]]], ["New Employee Onboarding", [["MBO Training", 29684], ["Training Path", 29670], ["Learning the Basics of Canva!", 29974], ["Cleaning Protocol and Execution Guide", 29671], ["Axle Training", 29825], ["Introduction to Infrared Sauna", 29979], ["Intro Process: Meet & Greet", 29989], ["Intro Process: Find & Fill", 29991], ["Intro Process: The Experience", 29992], ["Intro Process: The Close", 29993], ["How To: GrassRoots Event", 29994]]], ["The SWTHZ Sales Standard Workshops", [["Workshop 1: Summer PIF Success", 33295], ["Workshop 2: Summer PIF Successes & Solving Challenges", 33494]]], ["Webinars", [["All Hands with Nico / Back to the Basics", 29987], ["Axle 4.0", 32136], ["Membership Alignment Webinar", 29986], ["National Sales Synergy: April 2026", 31110], ["Plunge Connect & Maintenance Webinar", 29985]]], ["MBO Support", [["Add Availability to Suite", 30017], ["Autosetting Presale Memberships", 30016], ["Closing a Suite (Shortened hours, Maintenance, Holiday)", 30021], ["Edit MBO Schedule for the Day", 30014], ["Extend Suite Availability", 30015], ["How to allocate GC to Monthly Membership Payment", 30019], ["How to find MBO Invoices", 30018], ["Tap as You Go Process", 30020], ["Unl Member Plus One Retailing Out", 30013]]], ["Presales and Grassroots Marketing", [["Grassroots Marketing Playbook", 30024], ["UPDATED Grassroots & B2B Playbook", 32816]]], ["Uncommon Care: The SWTHZ Service Standards", [["Session 1 - Uncommon Care: The SWTHZ Service Standards", 33964], ["Session 2 - Uncommon Care: Living it in the Studio", 34064], ["Session 3: Uncommon Care Accountability & Recognition", 34530]]]];
+// Escapes text and turns web links into clickable ones (Zoom links get a "Join Zoom" button).
+function linkify(t){ return esc(t).replace(/https?:\/\/[^\s<]+/g, u => { const href = u.replace(/&amp;/g, '&'); return /zoom\.us\//i.test(href) ? '<a class="btn small zoom" href="' + u + '" target="_blank" rel="noopener">Join Zoom</a>' : '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
+const PANE_ONLY = ['home', 'docs', 'kpi']; // tabs that don't use the schedule grid
+function dv(days, iso, st){ const x = (days || {})[iso]; return x && typeof x === 'object' ? (x[st] || 'off') : (x || ''); }
+const APP_URL = 'https://script.google.com/macros/s/AKfycbw_Mfv1CaJeXH-0dZ0veDAVDdnD-hDJ9q9y9iXDGP4pJNMb2AtPLJvS2L0mlMVAFbW3/exec';
+const ADDR = { 'Salt River': 'SWTHZ Salt River, Scottsdale, AZ', 'Chandler': 'SWTHZ Chandler, 2855 W Ray Rd Suite 9, Chandler, AZ 85224', 'Paradise Valley': 'SWTHZ Paradise Valley, 10810 N Tatum Blvd Suite 105, Phoenix, AZ 85028' };
+// Arizona stays on UTC-7 all year, so add 7 hours for UTC.
+function utc(iso, hhmm){ const [y,m,d] = iso.split('-').map(Number), [h,mi] = hhmm.split(':').map(Number); return new Date(Date.UTC(y, m-1, d, h+7, mi)).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+function gcal(s){ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('SWTHZ ' + s.studio + ' – ' + s.block + ' shift') + '&dates=' + utc(s.date, s.start) + '/' + utc(s.date, s.end) + '&ctz=America/Phoenix&location=' + encodeURIComponent(ADDR[s.studio] || s.studio) + '&details=' + encodeURIComponent('Swaps and changes: ' + APP_URL); }
+function fail(e){ toast(e.message.replace(/^Exception: /, '')); }
+
+call('getBoot', K).then(b => { BOOT = b; b.asm ? ASM.init() : b.manager ? Mgr.init() : SA.init(); }).catch(e => { $('#app').innerHTML = '<p class="msg bad">Could not load: ' + esc(e.message) + '</p>'; });
+
+/* ======================= SA ======================= */
+const SA = {
+  name: null, tab: store.get('sched_tab') || 'avail',
+  init(){
+    const saved = store.get('sched_name');
+    this.name = BOOT.staff.some(s => s.name === saved) ? saved : null;
+    this.render();
+  },
+  me(){ return BOOT.staff.find(s => s.name === this.name); },
+  /* availability picks currently on screen, so switching studios doesn't wipe them */
+  collect(){
+    const out = {};
+    document.querySelectorAll('#days input[type=radio]:checked').forEach(i => { const iso = i.dataset.iso, st = i.dataset.st; if (st) { out[iso] = out[iso] && typeof out[iso] === 'object' ? out[iso] : {}; out[iso][st] = i.value; } else out[iso] = i.value; });
+    return out;
+  },
+  /* SMS opt-in: staff confirm their own number, then check two unchecked boxes (texting consent; Terms & Privacy) */
+  optinUi(me){
+    const O = BOOT.optin, box = $('#optinBox'), L = '<a href="' + O.terms + '" target="_blank" rel="noopener">SMS Terms</a> and <a href="' + O.privacy + '" target="_blank" rel="noopener">Privacy Policy</a>';
+    if (me.texts) {
+      box.innerHTML = '<div class="optform"><span class="ot">Text alerts are on</span><p class="osm">Texts go to your number ending in ' + esc(me.phone4) + '. Reply STOP to any text, or <button type="button" class="lnk" id="optOff">turn them off here</button>. See the ' + L + '.</p></div>';
+      $('#optOff').onclick = () => call('setTextAlerts', this.name, false, '').then(() => { me.texts = false; toast('Texts off'); this.optinUi(me); }).catch(fail);
+      return;
+    }
+    box.innerHTML = '<div class="optform"><span class="ot">Text alerts from SWTHZ (optional)</span>' +
+      '<label class="label" for="optPh">Your mobile number</label><input type="tel" id="optPh" inputmode="tel" autocomplete="tel" placeholder="(480) 555-0123" maxlength="20">' +
+      '<p class="osm">Must match the number your manager has on file for you (ends in ' + esc(me.phone4) + ').</p>' +
+      '<label class="optin"><input type="checkbox" id="optSms"><span>' + esc(O.consent) + '</span></label>' +
+      '<label class="optin"><input type="checkbox" id="optTerms"><span>I have read and agree to the ' + L + '.</span></label>' +
+      '<button type="button" class="btn small" id="optGo" disabled>Sign up for text alerts</button></div>';
+    const go = $('#optGo'), chk = () => { go.disabled = !($('#optSms').checked && $('#optTerms').checked && $('#optPh').value.replace(/\D/g, '').length >= 10); };
+    $('#optSms').onchange = chk; $('#optTerms').onchange = chk; $('#optPh').oninput = chk;
+    go.onclick = () => { go.disabled = true; call('setTextAlerts', this.name, true, $('#optPh').value).then(() => { me.texts = true; toast('You\'re signed up. A confirmation text is on its way.'); this.optinUi(me); }).catch(err => { chk(); fail(err); }); };
+  },
+  render(){
+    const opts = '<option value="">Choose your name…</option>' + BOOT.staff.map(s => '<option' + (s.name === this.name ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
+    $('#app').innerHTML =
+      '<h1>SWTHZ Scheduling</h1><p class="lead">Availability, your shifts and shift swaps.</p>' +
+      '<div class="box"><label class="label" for="who">Your name</label><select id="who">' + opts + '</select>' +
+      '<div id="studiosBox" ' + (this.name ? '' : 'hidden') + ' style="margin-top:12px"><span class="label">Studios you work at</span><div class="chips" id="studios"></div>' +
+        '<div id="optinBox" hidden></div></div></div>' +
+      '<div id="body"></div>';
+    $('#who').onchange = e => { this.name = e.target.value || null; store.set('sched_name', this.name || ''); this.render(); };
+    if (!this.name) { $('#body').innerHTML = '<p class="empty">Pick your name to get started. Not on the list? Ask your manager.</p>'; return; }
+    const me = this.me();
+    $('#studios').innerHTML = BOOT.studios.map(s => '<label class="chip"><input type="checkbox" value="' + esc(s) + '"' + (me.studios.indexOf(s) >= 0 ? ' checked' : '') + '>' + esc(s) + '</label>').join('');
+    if (me.phone4) {
+      $('#optinBox').hidden = false; this.optinUi(me);
+    }
+    $('#studios').onchange = () => {
+      if (this.tab === 'avail' && $('#days')) this.draft = { name: this.name, days: this.collect(), hours: $('#hrs') ? $('#hrs').value : '', notes: $('#notes') ? $('#notes').value : '' };
+      me.studios = BOOT.studios.filter(s => [...document.querySelectorAll('#studios input:checked')].some(i => i.value === s));
+      call('saveStudios', this.name, me.studios).then(() => toast('Studios saved')).catch(fail);
+      if (this.tab === 'avail') this.avail();
+    };
+    const tabs = [['avail','Availability'],['mine','My shifts'],['team','Schedule'],['pick','Pick up'],['off','Time off']];
+    $('#body').innerHTML = '<div class="tabs" role="tablist">' + tabs.map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === this.tab) + '">' + t[1] + '<span class="n" hidden></span></button>').join('') + '</div><div id="pane"></div>';
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => { this.tab = b.dataset.t; store.set('sched_tab', this.tab); document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b)); this.pane(); });
+    this.pane();
+  },
+  pane(){
+    $('#pane').innerHTML = '<p class="empty">Loading…</p>';
+    if (this.tab === 'avail') this.avail(); else if (this.tab === 'off') this.timeOff(); else if (this.tab === 'team') this.team(); else this.shifts();
+  },
+  /* ---- availability ---- */
+  avail(){
+    const p = BOOT.availPeriod, name = this.name;
+    call('getMyAvailability', name, p.id).then(prev => {
+      if (name !== this.name || this.tab !== 'avail') return;
+      const ds = days(p), v = (prev && prev.days) || {}, dr = this.draft && this.draft.name === name ? this.draft : null;
+      const sts = this.me().studios.length ? this.me().studios : [], multi = sts.length > 1;
+      const pickOf = (src, iso, st) => { const x = (src || {})[iso]; return x && typeof x === 'object' ? (x[st] || '') : (x || ''); };
+      const cur = (iso, st) => (dr && pickOf(dr.days, iso, st)) || pickOf(v, iso, st);
+      let h = '<div class="bar">' + pretty(p.start) + ' – ' + pretty(p.end) + '</div>';
+      if (!p.open && BOOT.today < p.opens) h += '<p class="msg info">Opens ' + pretty(p.opens, true) + '. You can fill it in early.</p>';
+      else if (!p.open) h += '<p class="msg bad">Closed. Talk to your manager about changes.</p>';
+      else h += '<p class="msg info">Due ' + pretty(p.due, true) + ' at ' + esc(p.dueTime) + '. You can update it until then.</p>';
+      if (prev) h += '<p class="msg ok">Submitted ' + esc(prev.submitted) + '. Change anything below and submit again.</p>';
+      if (!sts.length) h += '<p class="msg bad">Check the studio(s) you work at up top first.</p>';
+      if (multi) h += '<p class="msg info">You work at ' + sts.length + ' studios, so fill in a schedule for each one. Mark <b>Off</b> on days you don\'t want to be at that studio. You\'ll only be booked one shift a day.</p>';
+      const seg = (iso, st, si) => { const c = cur(iso, st), nm = 'd' + iso + (multi ? '_' + si : ''); return '<div class="seg" role="radiogroup" aria-label="' + pretty(iso, true) + (multi ? ' ' + esc(st) : '') + '">' +
+          ['any','am','pm','off'].map(x => '<input type="radio" id="r' + nm + x + '" name="' + nm + '" value="' + x + '" data-iso="' + iso + '"' + (multi ? ' data-st="' + esc(st) + '"' : '') + (c === x ? ' checked' : '') + '><label for="r' + nm + x + '">' + (x === 'any' ? 'Any' : x.toUpperCase()) + '</label>').join('') + '</div>'; };
+      const quick = si => '<div class="quick"><span class="label" style="margin:6px 4px 0 0">Set all:</span>' + ['any','am','pm','off'].map(x => '<button class="btn ghost small" data-all="' + x + '" data-si="' + si + '">' + (x === 'any' ? 'Any' : x.toUpperCase()) + '</button>').join('') + '</div>';
+      h += '<div id="days">' + (sts.length ? sts : ['']).map((st, si) => (multi ? '<div class="bar stu">' + esc(st) + '</div>' : '') + quick(si) + ds.map((iso, i) =>
+          '<div class="day' + (i === 7 ? ' wkstart' : '') + '"><div class="d">' + pretty(iso, true) + '</div>' + seg(iso, st, si) + '</div>').join('')).join('') + '</div>';
+      h += '<p class="legend">Any = can work AM or PM · AM = mornings only · PM = afternoons/evenings only · Off = can\'t work</p>';
+      const hv = dr && dr.hours !== '' ? dr.hours : (prev ? prev.hours : ''), nv = dr && dr.notes ? dr.notes : (prev ? prev.notes : '');
+      h += '<div class="bar">Hours & notes</div><div class="row2"><div><label class="label" for="hrs">Hours wanted per week' + (multi ? ' (all studios)' : '') + '</label><input type="number" id="hrs" min="0" max="' + BOOT.maxHours + '" step="1" inputmode="numeric" value="' + esc(hv) + '"><div class="legend">' + BOOT.maxHours + ' max</div></div>' +
+        '<div><label class="label" for="notes">Notes for your manager (optional)</label><textarea id="notes" maxlength="1000" placeholder="e.g. Need to leave by 6 on Thursdays">' + esc(nv) + '</textarea></div></div>' +
+        '<div id="amsg"></div><p><button class="btn" id="send"' + (!p.open && BOOT.today >= p.opens ? ' disabled' : '') + '>' + (prev ? 'Update availability' : 'Submit availability') + '</button></p>';
+      $('#pane').innerHTML = h;
+      document.querySelectorAll('[data-all]').forEach(b => b.onclick = () => ds.forEach(iso => { const e = $('#rd' + iso + (multi ? '_' + b.dataset.si : '') + b.dataset.all); if (e) e.checked = true; }));
+      $('#send').onclick = () => this.sendAvail(p, ds);
+    }).catch(fail);
+  },
+  sendAvail(p, ds){
+    const me = this.me(), m = $('#amsg'), hrs = $('#hrs').value;
+    if (!me.studios.length) { m.innerHTML = '<p class="msg bad">Check at least one studio at the top.</p>'; return; }
+    const multi = me.studios.length > 1, out = {}, missing = [];
+    me.studios.forEach((st, si) => ds.forEach(iso => {
+      const c = document.querySelector('input[name="d' + iso + (multi ? '_' + si : '') + '"]:checked');
+      if (!c) { missing.push((multi ? st + ' ' : '') + pretty(iso, true)); return; }
+      if (multi) { out[iso] = out[iso] || {}; out[iso][st] = c.value; } else out[iso] = c.value;
+    }));
+    if (missing.length) { m.innerHTML = '<p class="msg bad">Choose an option for: ' + esc(missing.join(', ')) + '</p>'; return; }
+    if (hrs === '' || +hrs < 0 || +hrs > BOOT.maxHours) { m.innerHTML = '<p class="msg bad">Enter hours per week (0–' + BOOT.maxHours + ').</p>'; $('#hrs').focus(); return; }
+    $('#send').disabled = true;
+    call('submitAvailability', { name: this.name, period: p.id, days: out, hours: +hrs, studios: me.studios, notes: $('#notes').value })
+      .then(r => { this.draft = null; toast(r.updated ? 'Availability updated' : 'Availability submitted'); this.avail(); window.scrollTo(0, 0); })
+      .catch(e => { $('#send').disabled = false; fail(e); });
+  },
+  /* ---- time off ---- */
+  timeOff(){
+    const name = this.name;
+    call('getMyTimeOff', name).then(list => {
+      if (name !== this.name || this.tab !== 'off') return;
+      const min = BOOT.today;
+      let h = '<div class="bar">Request time off</div>' +
+        '<div class="row2" style="grid-template-columns:1fr 1fr"><div><label class="label" for="toS">First day off</label><input type="date" id="toS" min="' + min + '"></div>' +
+        '<div><label class="label" for="toE">Last day off</label><input type="date" id="toE" min="' + min + '"></div></div>' +
+        '<div style="margin-top:10px"><label class="label" for="toR">Reason (optional)</label><input type="text" id="toR" maxlength="300" placeholder="e.g. Family vacation"></div>' +
+        '<div id="tomsg"></div><p><button class="btn" id="toSend">Send request</button></p>' +
+        '<p class="legend">Your manager gets an email and approves or denies it. You\'ll get an email either way. Approved time off shows on the schedule so you won\'t be booked.</p>';
+      h += '<div class="bar">Your requests</div>';
+      h += list.length ? list.map(o => '<div class="item"><div class="t"><b>' + (o.start === o.end ? pretty(o.start, true) : pretty(o.start, true) + ' – ' + pretty(o.end, true)) + '</b><small>' + (o.reason ? esc(o.reason) + ' · ' : '') + 'requested ' + esc(o.requested) + (o.decidedBy ? ' · ' + esc(o.decidedBy) : '') + '</small></div>' +
+        '<span class="pill ' + (o.status === 'approved' ? 'ok' : o.status === 'denied' ? 'bad' : 'warn') + '">' + esc(o.status) + '</span>' +
+        (o.end >= BOOT.today && o.status !== 'denied' ? '<button class="btn ghost small" data-tocancel="' + o.id + '">Cancel</button>' : '') + '</div>').join('') : '<p class="empty">No time off requests.</p>';
+      $('#pane').innerHTML = h;
+      $('#toS').onchange = () => { if (!$('#toE').value || $('#toE').value < $('#toS').value) $('#toE').value = $('#toS').value; $('#toE').min = $('#toS').value || min; };
+      $('#toSend').onclick = () => {
+        const st = $('#toS').value, en = $('#toE').value || st, m = $('#tomsg');
+        if (!st) { m.innerHTML = '<p class="msg bad">Choose your first day off.</p>'; return; }
+        if (en < st) { m.innerHTML = '<p class="msg bad">The last day can\'t be before the first day.</p>'; return; }
+        $('#toSend').disabled = true;
+        call('requestTimeOff', { name, start: st, end: en, reason: $('#toR').value })
+          .then(() => { toast('Request sent to your manager'); this.timeOff(); })
+          .catch(e => { $('#toSend').disabled = false; fail(e); });
+      };
+      document.querySelectorAll('[data-tocancel]').forEach(b => b.onclick = () => {
+        if (!confirm('Cancel this time off request?')) return;
+        b.disabled = true; call('cancelTimeOff', name, b.dataset.tocancel).then(() => { toast('Request cancelled'); this.timeOff(); }).catch(e => { b.disabled = false; fail(e); });
+      });
+    }).catch(fail);
+  },
+  /* ---- shifts & pickups ---- */
+  /* ---- full posted schedule for a studio ---- */
+  team(){
+    const name = this.name, me = this.me();
+    const order = me.studios.concat(BOOT.studios.filter(s => me.studios.indexOf(s) < 0));
+    const st = order.indexOf(this.teamStudio) >= 0 ? this.teamStudio : order[0];
+    call('getTeamSchedule', name, st).then(r => {
+      if (name !== this.name || this.tab !== 'team') return;
+      let h = '<div class="stoggle" role="group" aria-label="Studio">' + order.map(s => '<button class="btn small' + (s === st ? '' : ' ghost') + '" data-st="' + esc(s) + '" aria-pressed="' + (s === st) + '">' + esc(s) + '</button>').join('') + '</div>';
+      if (!r.shifts.length) h += '<p class="empty">Nothing posted for ' + esc(st) + ' yet. The full schedule shows here once your manager finishes it and posts it.</p>';
+      else {
+        const by = {}; r.shifts.forEach(s => (by[s.date] = by[s.date] || []).push(s));
+        h += '<p class="legend">Posted schedule · your shifts are highlighted.</p>' + Object.keys(by).map(iso => '<div class="tday"><div class="td">' + pretty(iso, true) + '</div>' +
+          ['AM', 'PM'].map(b => { const l = by[iso].filter(s => s.block === b); return l.length ? '<div class="tblk"><span class="tb">' + b + '</span><div class="tn">' + l.map(s => '<span class="who' + (s.name === name ? ' me' : '') + '">' + esc(s.name) + ' <small>' + t12(s.start) + '–' + t12(s.end) + '</small></span>').join('') + '</div></div>' : ''; }).join('') + '</div>').join('');
+      }
+      $('#pane').innerHTML = h;
+      document.querySelectorAll('.stoggle [data-st]').forEach(b => b.onclick = () => { this.teamStudio = b.dataset.st; this.team(); });
+    }).catch(fail);
+  },
+  shifts(){
+    const name = this.name, tab = this.tab;
+    call('getMyShifts', name).then(r => {
+      if (name !== this.name || tab !== this.tab) return;
+      const offered = {}; r.requests.forEach(w => { if (w.from === name && (w.status === 'open' || w.status === 'pending')) offered[w.shiftId] = w; });
+      const pickN = document.querySelector('.tab[data-t="pick"] .n'); if (pickN) { pickN.textContent = r.offers.length; pickN.hidden = !r.offers.length; }
+      let h = '';
+      if (tab === 'mine') {
+        h += '<div class="bar">Your upcoming shifts</div>';
+        if (r.shifts.length) h += '<p class="calall"><a class="btn ghost small" href="' + APP_URL + '?page=ics&name=' + encodeURIComponent(name) + '" target="_blank">＋ Add all to iPhone / Outlook calendar</a></p>';
+        h += r.shifts.length ? r.shifts.map(s => {
+          const o = offered[s.id];
+          return '<div class="item"><div class="t"><b>' + pretty(s.date, true) + '</b> · ' + esc(s.studio) + '<small>' + s.block + ' ' + t12(s.start) + '–' + t12(s.end) + (o ? ' · <span class="pill ' + (o.status === 'pending' ? 'warn' : '') + '">' + (o.status === 'pending' ? esc(o.to) + ' wants it · waiting on manager' : 'Offered up') + '</span>' : '') + '</small></div>' +
+            '<div class="acts"><a class="btn ghost small" href="' + gcal(s) + '" target="_blank" title="Add to Google Calendar">＋ Google Cal</a>' +
+            (o ? '<button class="btn ghost small" data-cancel="' + o.id + '">Take back</button>' : '<button class="btn ghost small" data-offer="' + s.id + '">Offer up</button>') + '</div></div>';
+        }).join('') : '<p class="empty">Nothing here yet. Your shifts show up once your manager finishes the schedule and posts it. Until then everything can still change.</p>';
+        const hist = r.requests.filter(w => w.status === 'approved' || w.status === 'denied');
+        if (hist.length) h += '<div class="bar">Recent swaps</div>' + hist.map(w => '<div class="item"><div class="t">' + pretty(w.date, true) + ' · ' + esc(w.studio) + ' ' + w.block + '<small>' + esc(w.from) + ' → ' + esc(w.to) + '</small></div><span class="pill ' + (w.status === 'approved' ? 'ok' : 'bad') + '">' + w.status + '</span></div>').join('');
+        h += '<p class="legend">Offering a shift doesn\'t drop it. You still work it until someone picks it up and a manager approves.</p>';
+      } else {
+        h += '<div class="bar">Shifts up for grabs</div>';
+        h += r.offers.length ? r.offers.map(w => '<div class="item"><div class="t"><b>' + pretty(w.date, true) + '</b> · ' + esc(w.studio) + '<small>' + w.block + (w.start ? ' ' + t12(w.start) + '–' + t12(w.end) : '') + ' · from ' + esc(w.from) + (w.note ? ' · “' + esc(w.note) + '”' : '') + '</small></div><button class="btn small" data-pick="' + w.id + '">Pick up</button></div>').join('') : '<p class="empty">Nothing open at your studios right now.</p>';
+        const mine = r.requests.filter(w => w.to === name && w.status === 'pending');
+        if (mine.length) h += '<div class="bar">Waiting on manager</div>' + mine.map(w => '<div class="item"><div class="t">' + pretty(w.date, true) + ' · ' + esc(w.studio) + ' ' + w.block + '<small>from ' + esc(w.from) + '</small></div><span class="pill warn">pending</span></div>').join('');
+      }
+      $('#pane').innerHTML = h;
+      document.querySelectorAll('[data-offer]').forEach(b => b.onclick = () => {
+        const note = prompt('Optional note for whoever picks it up:', '');
+        if (note === null) return;
+        b.disabled = true; call('offerShift', name, b.dataset.offer, note).then(() => { toast('Shift offered. Coworkers at that studio can pick it up.'); this.shifts(); }).catch(e => { b.disabled = false; fail(e); });
+      });
+      document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => { b.disabled = true; call('cancelOffer', name, b.dataset.cancel).then(() => { toast('Offer withdrawn'); this.shifts(); }).catch(e => { b.disabled = false; fail(e); }); });
+      document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { b.disabled = true; call('pickUpShift', name, b.dataset.pick).then(() => { toast('Requested. Your manager will approve it.'); this.shifts(); }).catch(e => { b.disabled = false; fail(e); }); });
+    }).catch(fail);
+  }
+};
+
+/* ======================= MANAGER ======================= */
+/* ======== ASM HUB: assistant studio managers (view only + checklist + notes to their manager) ======== */
+const ASM = {
+  init(){ document.title = 'SWTHZ ASM Hub'; this.load(); },
+  load(){ call('getAsm', K).then(r => { this.r = r; this.render(); }).catch(e => { $('#app').innerHTML = '<p class="msg bad">' + esc(e.message) + '</p>'; }); },
+  render(){
+    const r = this.r, me = r.me, T = r.today, m0 = v => '$' + Math.round(v || 0).toLocaleString(), money = v => '$' + Number(v).toLocaleString();
+    const ckKey = 'asm_ck_' + T, wkKey = 'asm_wk_' + addDays(T, -d(T).getDay());
+    let done = {}, wdone = {}; try { done = JSON.parse(store.get(ckKey) || '{}'); wdone = JSON.parse(store.get(wkKey) || '{}'); } catch (e) {}
+    let x = '<h1>SWTHZ ASM Hub</h1><p class="lead">' + esc(me.name) + ' · Assistant Studio Manager · ' + esc(me.studio) + '</p>';
+    // --- today ---
+    x += '<div class="hcols"><div>';
+    x += '<div class="bar">Today · ' + pretty(T, true) + '</div>';
+    x += '<div class="box"><span class="label">Daily checklist</span>' + r.duties.daily.map((t, i) => '<label class="hitem t-task' + (done[i] ? ' done' : '') + '"><input type="checkbox" data-ck="' + i + '"' + (done[i] ? ' checked' : '') + '><div class="t"><b>' + esc(t) + '</b></div></label>').join('') +
+      '<span class="label" style="margin-top:14px;display:block">This week</span>' + r.duties.weekly.map((t, i) => '<label class="hitem t-event' + (wdone[i] ? ' done' : '') + '"><input type="checkbox" data-wk="' + i + '"' + (wdone[i] ? ' checked' : '') + '><div class="t"><b>' + esc(t) + '</b></div></label>').join('') +
+      '<p class="legend">Checkmarks are saved on this device and reset each day (weekly ones each Sunday).</p></div>';
+    x += '</div><div>';
+    x += '<div class="box"><span class="label">My shifts · next 7 days</span>' + (r.mine.length ? r.mine.map(s => '<div class="kv"><span>' + pretty(s.date, true) + '</span><b>' + s.block + ' ' + t12(s.start) + '–' + t12(s.end) + '</b></div>').join('') : '<p class="legend">No posted shifts in the next 7 days.</p>') + '</div>';
+    x += '<div class="box links"><span class="label">Links</span>' + r.links.map(l => '<div class="lnk"><a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a></div>').join('') + '</div>';
+    x += '</div></div>';
+    // --- KPIs ---
+    const k = r.kpi, c = k.cur, p = k.prev, L = k.last;
+    const M = [['nms','NMS'],['introsSold','Intros sold'],['introsShowed','Intros showed'],['plusOnes','Plus ones'],['dropIns','Drop ins'],['netMembers','Net members'],['leads','Leads']];
+    const f = (key, v) => v == null ? '–' : key === 'netMembers' ? (v > 0 ? '+' : '') + v : String(v);
+    const dl = (a, b) => (a == null || b == null || !p.days) ? '' : a === b ? '<span class="dl eq">same</span>' : '<span class="dl ' + (a > b ? 'up' : 'down') + '">' + (a > b ? '▲ ' : '▼ ') + Math.abs(a - b) + '</span>';
+    x += '<div class="bar">Studio KPIs · week to date</div>';
+    x += '<p class="legend">' + (c.through ? 'Sunday ' + pretty(k.start) + ' through ' + pretty(c.through, true) + ' (HQ\'s report runs about a day behind). Arrows compare to the same days last week.' : 'No days from this week are in yet; HQ\'s report runs about a day behind.') + '</p>';
+    x += '<div class="ktiles">' + M.map(([key, l]) => '<div class="ktile"><small>' + l + '</small><b>' + f(key, c[key]) + '</b>' + dl(c[key], p[key]) + '<em>last week ' + f(key, L[key]) + '</em></div>').join('') + '</div>';
+    x += '<p class="legend">' + (c.introsSold ? 'Intro show rate ' + Math.round(c.introsShowed / Math.max(1, c.introsSold) * 100) + '% · ' : '') + (c.introsShowed ? 'Close rate (new packs + NMS ÷ intros showed) ' + Math.round((c.newPacks + c.nms) / Math.max(1, c.introsShowed) * 100) + '% · ' : '') + 'Utilization ' + c.util + '%</p>';
+    // EOS
+    const e = r.eos, n = e.shifts || 0;
+    x += '<div class="bar">End of shift · last 7 days</div>';
+    x += '<div class="nums"><div><b>' + e.bookings + '</b><small>bookings</small></div><div><b>' + e.calls + '</b><small>calls</small></div><div><b>' + e.nms + '</b><small>NMS</small></div></div>';
+    x += e.people.length ? '<div class="av"><table class="eost"><tr><th>SA</th><th>Shifts</th><th>Bookings</th><th>Calls</th><th>Bk / shift</th><th>Calls / shift</th><th>Under goal</th></tr>' +
+      e.people.map(q => '<tr><td>' + esc(q.name) + '</td><td>' + q.shifts + '</td><td>' + q.bookings + '</td><td>' + q.calls + '</td><td' + (q.bookings / q.shifts < r.goals.bookings ? ' class="under"' : '') + '>' + (q.bookings / q.shifts).toFixed(1) + '</td><td' + (q.calls / q.shifts < r.goals.calls ? ' class="under"' : '') + '>' + Math.round(q.calls / q.shifts) + '</td><td>' + q.under + '</td></tr>').join('') + '</table></div>' : '<p class="empty">No end-of-shift numbers in the last 7 days.</p>';
+    x += '<p class="legend">Goal per shift: ' + r.goals.bookings + ' bookings · ' + r.goals.calls + ' calls. Red = below goal; those are your coaching follow-ups.</p>';
+    // --- sales ---
+    const B = r.bonus, R = r.rules, pct = B.hasSales ? Math.min(100, B.revenue / R.revenue * 100) : 0, mineS = B.people.filter(q => q.name === me.name)[0];
+    x += '<div class="bar">Sales · ' + esc(r.month) + '</div><div class="bteams three">';
+    x += '<div class="box"><span class="label">Studio revenue</span>' + (B.hasSales ? '<div class="rev"><div class="revh"><b>' + m0(B.revenue) + '</b><span>of ' + m0(R.revenue) + '</span></div><div class="track"><div class="fill' + (pct >= 100 ? ' ok' : '') + '" style="width:' + pct.toFixed(1) + '%"></div></div><small>Through ' + pretty(B.through) + (pct >= 100 ? ' · goal hit ✓' : ' · ' + m0(R.revenue - B.revenue) + ' to go') + '</small></div>' : '<p class="legend">No Mindbody sales loaded yet.</p>') + '</div>';
+    x += '<div class="box"><span class="label">My sales</span>' + (mineS ? '<div class="rev"><div class="revh"><b>' + m0(mineS.sales) + '</b><span>' + (mineS.eligible ? 'of ' + money(mineS.target) + ' target' : mineS.shifts + ' shifts this month') + '</span></div>' + (mineS.eligible ? '<div class="track"><div class="fill' + (mineS.hit ? ' ok' : '') + '" style="width:' + Math.min(100, mineS.sales / mineS.target * 100).toFixed(1) + '%"></div></div><small>' + (mineS.hit ? 'Target hit ✓' : m0(mineS.target - mineS.sales) + ' to go') + '</small>' : '<small>Target applies at ' + R.minShifts + '+ shifts</small>') + '</div>' : '<p class="legend">No sales or posted shifts for you this month yet.</p>') + '</div>';
+    x += '<div class="box"><span class="label">Team sales goal</span><div class="nums" style="grid-template-columns:1fr 1fr"><div><b>' + (B.hitting || 0) + '</b><small>at target</small></div><div><b>' + (B.eligible ? B.need : '–') + '</b><small>needed</small></div></div><small class="legend">' + Math.round(R.teamPct * 100) + '% of eligible SAs (' + R.minShifts + '+ shifts) need to hit their target.</small></div></div>';
+    x += B.people.length ? '<div class="av"><table class="btab"><tr><th>SA</th><th>Shifts</th><th>Target</th><th>Sales</th><th>To go</th></tr>' + B.people.map(q => '<tr' + (q.eligible ? '' : ' class="dim"') + '><td>' + esc(q.name) + (q.name === me.name ? ' (you)' : '') + '</td><td>' + q.shifts + '</td><td>' + (q.eligible ? money(q.target) : '–') + '</td><td' + (q.hit ? ' class="hit"' : '') + '>' + (B.hasSales ? m0(q.sales) + (q.hit ? ' ✓' : '') : '–') + '</td><td>' + (q.eligible && B.hasSales && !q.hit ? m0(q.target - q.sales) : '–') + '</td></tr>').join('') + '</table></div>' : '';
+    x += '<p class="legend">Sales come from Mindbody (Sales by Rep, month to date) and update every morning. Counts memberships, packs, therapy services, promotions and retail; not intros, gift cards or autopays.</p>';
+    // --- team ---
+    x += '<div class="bar">Team</div><div class="bteams three">' + r.team.map(dd => '<div class="box"><span class="label">' + (dd.date === T ? 'Today' : 'Tomorrow') + ' · ' + pretty(dd.date, true) + '</span>' +
+      dd.shifts.map(s => '<div class="kv"><span>' + s.block + ' ' + t12(s.times[0]) + '–' + t12(s.times[1]) + '</span>' + (s.people.length ? '<b>' + s.people.map(q => esc(q.name)).join(', ') + '</b>' : '<span class="pill bad">Nobody yet</span>') + '</div>').join('') + '</div>').join('') +
+      '<div class="box"><span class="label">Open shifts</span>' + (r.open.length ? r.open.map(o => '<div class="kv"><span>' + pretty(o.date, true) + ' ' + o.block + '</span><b>from ' + esc(o.from) + '</b></div>').join('') : '<p class="legend">None. Everything is covered.</p>') + '</div></div>';
+    const rv = r.reviews; if (rv && rv.det30) x += '<p class="legend">Listen360: ' + rv.det30 + ' detractor review' + (rv.det30 > 1 ? 's' : '') + ' in the last 30 days. Talk with your manager about follow-up.</p>';
+    // --- note to manager ---
+    x += '<div class="bar">Note to your manager</div><div class="box"><div class="fgrid two" style="grid-template-columns:200px 1fr"><div><label class="label" for="nTopic">Topic</label><select id="nTopic">' + ['General','Staffing','Coaching','Guest issue','Maintenance','Supplies','Sales','Idea'].map(t => '<option>' + t + '</option>').join('') + '</select></div><div></div></div>' +
+      '<label class="label" for="nText">Note</label><textarea id="nText" maxlength="1500" placeholder="What happened, what you did, what you need"></textarea><button class="btn" id="nSend" style="margin-top:10px">Send to ' + esc(me.studio) + ' manager</button>' +
+      '<p class="legend">It shows up on your manager\'s Manager Hub and is emailed to them. Their replies appear here.</p>' +
+      (r.notes.length ? '<span class="label" style="margin-top:12px;display:block">Your recent notes</span>' + r.notes.map(nn => '<div class="ck"><div class="ckh"><b>' + esc(nn.topic) + '</b><span>' + esc(nn.sent) + ' · ' + (nn.status === 'done' ? 'handled ✓' : 'open') + '</span></div><div class="ckq"><p>' + esc(nn.text) + '</p></div>' + (nn.reply ? '<div class="ckr"><span class="label">' + esc(nn.repliedBy) + ' replied · ' + esc(nn.repliedAt) + '</span><p>' + esc(nn.reply) + '</p></div>' : '') + '</div>').join('') : '') + '</div>';
+    $('#app').innerHTML = x;
+    document.querySelectorAll('[data-ck]').forEach(cb => cb.onchange = () => { done[cb.dataset.ck] = cb.checked; store.set(ckKey, JSON.stringify(done)); cb.closest('.hitem').classList.toggle('done', cb.checked); });
+    document.querySelectorAll('[data-wk]').forEach(cb => cb.onchange = () => { wdone[cb.dataset.wk] = cb.checked; store.set(wkKey, JSON.stringify(wdone)); cb.closest('.hitem').classList.toggle('done', cb.checked); });
+    $('#nSend').onclick = ev => { const b = ev.target; b.disabled = true; call('sendAsmNote', K, { topic: $('#nTopic').value, text: $('#nText').value }).then(() => { toast('Sent to your manager'); this.load(); }).catch(err => { b.disabled = false; fail(err); }); };
+  }
+};
+const Mgr = {
+  studio: null, period: null, tab: 'home', data: null, dirty: false, scope: null, hub: null,
+  init(){
+    const m = BOOT.manager;
+    const s = store.get('mgr_studio');
+    this.studio = m.studios.indexOf(s) >= 0 ? s : m.studios[0];
+    const nextBuild = BOOT.periods.find(p => p.start > BOOT.today) || BOOT.periods[0];
+    this.period = nextBuild.id;
+    $('#app').className = 'wrap wide';
+    $('#app').innerHTML = '<h1>SWTHZ Manager Hub</h1><p class="lead">' + esc(m.name) + ' · ' + (m.studios.length === BOOT.studios.length ? 'all studios' : esc(m.studios.join(', '))) + '</p>' +
+      '<div class="box mgrbar" id="mbar"><div><label class="label" for="st">Studio</label><select id="st">' + m.studios.map(x => '<option' + (x === this.studio ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
+      '<div><label class="label" for="pd">Two-week period</label><select id="pd">' + BOOT.periods.map(p => '<option value="' + p.id + '"' + (p.id === this.period ? ' selected' : '') + '>' + pretty(p.start) + ' – ' + pretty(p.end) + (p.id === BOOT.current && p.start <= BOOT.today ? ' (current)' : '') + '</option>').join('') + '</select></div></div>' +
+      '<div class="tabs" role="tablist">' + [['home','Home'],['kpi','KPIs'],['build','Build schedule'],['req','Requests'],['avail','Availability'],['docs','Documents']].map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === this.tab) + '">' + t[1] + '<span class="n" hidden></span></button>').join('') + '</div><div id="pane"></div>';
+    $('#st').onchange = e => { if (!this.leave()) { e.target.value = this.studio; return; } this.studio = e.target.value; store.set('mgr_studio', this.studio); this.data = null; if (this.tab === 'home') { this.scope = this.studio; this.home(); } else this.load(); };
+    $('#pd').onchange = e => { if (!this.leave()) { e.target.value = this.period; return; } this.period = e.target.value; this.load(); };
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (b.dataset.t === this.tab) return; if (this.tab === 'build') { if (!this.leave()) return; this.dirty = false; } this.go(b.dataset.t); });
+    window.addEventListener('beforeunload', e => { if (this.dirty) { e.preventDefault(); e.returnValue = ''; } });
+    this.load(true);
+    this.go('home');
+  },
+  leave(){ return !this.dirty || confirm('You have unsaved changes. Leave without saving?'); },
+  load(quiet){
+    this.dirty = false;
+    if (!quiet && PANE_ONLY.indexOf(this.tab) < 0) $('#pane').innerHTML = '<p class="empty">Loading…</p>';
+    const key = this.studio + this.period;
+    call('getGrid', K, this.studio, this.period).then(g => {
+      if (key !== this.studio + this.period) return;
+      this.data = g;
+      const n = document.querySelector('.tab[data-t="req"] .n'), pend = g.swaps.filter(w => w.status === 'pending').length + g.timeOff.filter(o => o.status === 'pending').length;
+      n.textContent = pend; n.hidden = !pend;
+      if (PANE_ONLY.indexOf(this.tab) < 0) this.show();
+    }).catch(fail);
+  },
+  show(){
+    const sticky = $('#sticky'); if (sticky) sticky.remove(); $('#pane').onchange = null;
+    if (!this.data || PANE_ONLY.indexOf(this.tab) >= 0) return;
+    if (this.tab === 'build') this.build(); else if (this.tab === 'req') this.requests(); else this.availability();
+  },
+  /* ======== HOME: one place for scheduling status, EOS numbers, dates & tasks, links ======== */
+  home(){
+    const m = BOOT.manager, owner = m.studios.length === BOOT.studios.length;
+    if (!this.scope || (this.scope === 'All' && !owner) || (this.scope !== 'All' && m.studios.indexOf(this.scope) < 0)) this.scope = owner ? 'All' : this.studio;
+    const scope = this.scope;
+    $('#pane').innerHTML = '<p class="empty">Loading…</p>';
+    call('getHub', K, scope).then(h => {
+      if (this.tab !== 'home' || scope !== this.scope) return;
+      this.hub = h; this.renderHome(); pulse(scope);
+    }).catch(fail);
+  },
+  renderHome(){
+    const h = this.hub, m = BOOT.manager, owner = h.owner, all = h.scope === 'All', T = h.today;
+    let x = '';
+    if (owner) x += '<div class="quick">' + ['All'].concat(BOOT.studios).map(s => '<button class="btn small ' + (s === h.scope ? '' : 'ghost') + '" data-scope="' + esc(s) + '">' + (s === 'All' ? 'All studios' : esc(s)) + '</button>').join('') + '</div>';
+    // --- at a glance ---
+    x += '<div class="glance' + (all ? ' three' : '') + '">' + h.sched.map((s, i) => {
+      const e = h.eos[i], n = e.shifts || 0, closed = e.closings.length;
+      const av = s.avail.open ? (s.submitted + '/' + s.staff + ' submitted · due ' + pretty(s.avail.due) + ' ' + esc(s.avail.dueTime)) : (T < s.avail.opens ? 'Opens ' + pretty(s.avail.opens) : 'Closed · ' + s.submitted + '/' + s.staff + ' submitted');
+      const reqs = s.pendingSwaps + s.pendingTimeOff;
+      return '<div class="gcard">' + (all ? '<h3>' + esc(s.studio) + '</h3>' : '') +
+        '<div class="gsec"><span class="label">Schedule</span>' +
+          '<div class="kv"><span>Availability ' + pretty(s.next.start) + '–' + pretty(s.next.end) + '</span><b>' + av + '</b></div>' +
+          '<div class="kv"><span>Next schedule</span>' + (s.next.posted ? '<span class="pill ok">Posted</span>' : '<span class="pill warn">Not posted</span>') + '</div>' +
+          '<div class="kv"><span>Current schedule ' + pretty(s.current.start) + '–' + pretty(s.current.end) + '</span>' + (s.current.posted ? '<span class="pill ok">Posted</span>' : '<span class="pill bad">Not posted</span>') + '</div>' +
+          '<div class="kv"><span>Requests to approve</span>' + (reqs ? '<button class="pill bad linkish" data-go="req" data-st="' + esc(s.studio) + '">' + reqs + ' waiting</button>' : '<span class="pill ok">None</span>') + '</div>' +
+          (s.openShifts ? '<div class="kv"><span>Shifts up for grabs</span><b>' + s.openShifts + '</b></div>' : '') +
+        '</div>' +
+        '<div class="gsec"><span class="label">EOS · last 7 days</span>' +
+          (e.error ? '<p class="legend">' + esc(e.error) + '</p>' :
+          '<div class="nums"><div><b>' + e.bookings + '</b><small>bookings</small></div><div><b>' + e.calls + '</b><small>calls</small></div><div><b>' + e.nms + '</b><small>NMS</small></div></div>' +
+          '<div class="kv"><span>Per person-shift</span><b' + (n && e.bookings / n < h.goals.bookings ? ' class="under"' : '') + '>' + (n ? (e.bookings / n).toFixed(1) : '–') + ' bk</b><b' + (n && e.calls / n < h.goals.calls ? ' class="under"' : '') + '>' + (n ? Math.round(e.calls / n) : '–') + ' calls</b></div>' +
+          '<div class="kv"><span>Goal ' + h.goals.bookings + ' bookings · ' + h.goals.calls + ' calls</span>' + (e.under ? '<span class="pill warn">' + e.under + ' under</span>' : n ? '<span class="pill ok">All hit</span>' : '<span class="pill">No entries</span>') + '</div>') +
+          '<div class="kv"><span>Closing checklists</span>' + (e.closeError ? '<span class="pill">n/a</span>' : '<b>' + closed + ' of 7 nights</b>') + '</div>' +
+          (e.openReports ? '<div class="kv"><span>Open close reports</span><span class="pill bad">' + e.openReports + '</span></div>' : '') +
+        '</div>' +
+        (h.bonus ? (tm => { const R = h.bonus.rules, m0 = v => '$' + Math.round(v).toLocaleString(), pct = tm && tm.hasSales ? Math.min(100, tm.revenue / R.revenue * 100) : 0;
+          return '<div class="gsec"><span class="label">Revenue · ' + esc(h.bonus.month) + '</span>' + (tm && tm.hasSales ?
+            '<div class="rev"><div class="revh"><b>' + m0(tm.revenue) + '</b><span>of ' + m0(R.revenue) + '</span></div><div class="track"><div class="fill' + (pct >= 100 ? ' ok' : '') + '" style="width:' + pct.toFixed(1) + '%"></div></div><small>Through ' + pretty(tm.through) + (pct >= 100 ? ' · goal hit ✓' : ' · ' + m0(R.revenue - tm.revenue) + ' to go') + '</small></div>' +
+            '<div class="kv"><span>SAs at sales target</span><b' + (tm.eligible && tm.hitting < tm.need ? ' class="under"' : '') + '>' + (tm.eligible ? tm.hitting + ' of ' + tm.eligible + ' · need ' + tm.need : '–') + '</b></div>'
+            : '<p class="legend">No Mindbody sales loaded yet.</p>') + '</div>'; })(h.bonus.teams[i]) : '') +
+        (h.reviews ? (r => '<div class="gsec"><span class="label">Listen360 · 90 days</span>' +
+          '<div class="kv"><span>NPS (' + r.n90 + ' reviews)</span>' + (r.nps == null ? '<span class="pill">No reviews</span>' : '<b class="' + (r.nps >= 80 ? 'nps-ok' : r.nps >= 50 ? '' : 'under') + '">' + r.nps + '</b>') + '</div>' +
+          '<div class="kv"><span>New this week</span><b>' + r.week + '</b></div>' +
+          '<div class="kv"><span>Detractors · 30 days</span>' + (r.det30 ? '<span class="pill bad">' + r.det30 + '</span>' : '<span class="pill ok">None</span>') + '</div></div>')(h.reviews[i]) : '') +
+        (all ? '<button class="btn small ghost" data-scope="' + esc(s.studio) + '">Open ' + esc(s.studio) + '</button>' : '') + '</div>';
+    }).join('') + '</div>';
+    if (!all && h.sched[0].missing.length && h.sched[0].avail.open) x += '<p class="legend">Still need availability from: ' + h.sched[0].missing.map(esc).join(', ') + '</p>';
+    // --- Friday check-in ---
+    if (h.checkins) {
+      const C = h.checkins, Q = [['wins','Wins this week','What went well? Shout-outs, good numbers, great guest moments'],['problems','Problems','Anything broken, frustrating or at risk'],['staffing','Staffing needs','Coverage gaps, hiring, someone struggling or leaving'],['need','What I need from Jake','Decisions, approvals, supplies, support']];
+      const card = c => '<div class="ck">' + (all || owner ? '<div class="ckh"><b>' + esc(c.studio) + '</b><span>' + esc(c.by) + ' · ' + esc(c.submitted) + '</span></div>' : '<div class="ckh"><b>Week of ' + pretty(c.week) + '</b><span>' + esc(c.submitted) + '</span></div>') +
+        Q.map(q => c[q[0]] ? '<div class="ckq"><span class="label">' + q[1] + '</span><p>' + esc(c[q[0]]) + '</p></div>' : '').join('') +
+        (c.reply ? '<div class="ckr"><span class="label">' + esc(c.repliedBy) + ' replied · ' + esc(c.repliedAt) + '</span><p>' + esc(c.reply) + '</p></div>' : '') +
+        (owner ? '<details class="ckrep"' + (c.reply ? '' : ' open') + '><summary>' + (c.reply ? 'Edit reply' : 'Reply') + '</summary><textarea maxlength="1500" data-rtxt="' + esc(c.id) + '">' + esc(c.reply || '') + '</textarea><button class="btn small" data-reply="' + esc(c.id) + '">Send reply</button></details>' : '') + '</div>';
+      const cur = C.list.filter(c => c.week === C.week), past = C.list.filter(c => c.week !== C.week);
+      x += '<div class="bar">Friday check-in · week of ' + pretty(C.week) + '</div>';
+      if (owner) {
+        const missing = h.studios.filter(s => !cur.some(c => c.studio === s));
+        x += '<div class="cklist' + (all ? ' three' : '') + '">' + h.studios.map(s => { const c = cur.filter(c => c.studio === s)[0]; return c ? card(c) : '<div class="ck ckmiss"><div class="ckh"><b>' + esc(s) + '</b><span class="pill warn">Not in yet</span></div><p class="legend">Managers get an email reminder Friday at noon.</p></div>'; }).join('') + '</div>';
+      } else {
+        const mine = cur[0], st = h.studios[0];
+        if (mine) x += card(mine);
+        x += '<details class="box add ckform"' + (mine ? '' : ' open') + '><summary>' + (mine ? 'Edit this week\'s check-in' : 'Send this week\'s check-in (about 5 minutes)') + '</summary>' +
+          Q.map(q => '<label class="label" for="ck_' + q[0] + '">' + q[1] + '</label><textarea id="ck_' + q[0] + '" maxlength="1500" placeholder="' + esc(q[2]) + '">' + esc(mine ? mine[q[0]] : '') + '</textarea>').join('') +
+          '<button class="btn" id="ckSend" data-st="' + esc(st) + '">' + (mine ? 'Update check-in' : 'Send to Jake') + '</button></details>';
+      }
+      if (past.length) x += '<details class="ckpast"><summary>Earlier check-ins (' + past.length + ')</summary>' + past.map(c => (owner ? '<div class="tdh">Week of ' + pretty(c.week) + '</div>' : '') + card(c)).join('') + '</details>';
+    }
+    // --- notes from ASMs ---
+    if (h.notes && h.notes.length) {
+      const openN = h.notes.filter(n => n.status !== 'done'), doneN = h.notes.filter(n => n.status === 'done');
+      const ncard = n => '<div class="ck' + (n.status === 'done' ? ' ckmiss' : '') + '"><div class="ckh"><b>' + esc(n.from) + (all ? ' · ' + esc(n.studio) : '') + ' · ' + esc(n.topic) + '</b><span>' + esc(n.sent) + '</span></div><div class="ckq"><p>' + esc(n.text) + '</p></div>' +
+        (n.reply ? '<div class="ckr"><span class="label">' + esc(n.repliedBy) + ' replied · ' + esc(n.repliedAt) + '</span><p>' + esc(n.reply) + '</p></div>' : '') +
+        '<details class="ckrep"' + (n.status === 'done' || n.reply ? '' : ' open') + '><summary>' + (n.status === 'done' ? 'Reopen or reply' : 'Reply') + '</summary><textarea maxlength="1500" data-ntxt="' + esc(n.id) + '"></textarea>' +
+        '<button class="btn small" data-nrep="' + esc(n.id) + '" data-done="0">Send reply</button> <button class="btn small ghost" data-nrep="' + esc(n.id) + '" data-done="' + (n.status === 'done' ? '0' : '1') + '">' + (n.status === 'done' ? 'Reopen' : 'Mark handled') + '</button></details></div>';
+      x += '<div class="bar">Notes from ASMs' + (openN.length ? ' · ' + openN.length + ' open' : '') + '</div>' + (openN.length ? '<div class="cklist' + (all ? ' three' : '') + '">' + openN.map(ncard).join('') + '</div>' : '<p class="legend">No open notes.</p>') +
+        (doneN.length ? '<details class="ckpast"><summary>Handled (' + doneN.length + ')</summary>' + doneN.map(ncard).join('') + '</details>' : '');
+    }
+    // --- member requests (suite QR messaging) ---
+    if (h.requests) {
+      const RS = { sent: 'waiting', otw: 'on the way', done: 'done', cancelled: 'cancelled' };
+      x += '<div class="bar">SWTHZ Concierge \u00b7 today</div><div class="cklist' + (all ? ' three' : '') + '">' + h.requests.map(q => '<div class="ck"><div class="ckh"><b>' + esc(q.studio) + '</b><span>' + q.today + ' today \u00b7 ' + q.week + ' in 7 days' + (q.avg != null ? ' \u00b7 avg ' + q.avg + ' min' : '') + '</span></div>' +
+        (q.list.length ? '<table class="btab"><tr><th>Time</th><th>Suite</th><th>Request</th><th>Status</th></tr>' + q.list.map(r => '<tr><td>' + t12(r.at) + '</td><td>' + esc(r.room) + '</td><td>' + esc(r.what) + '</td><td' + (r.status === 'done' ? ' class="hit"' : '') + '>' + RS[r.status] + (r.status === 'done' ? ' \u00b7 ' + esc((r.by || '').split(' ')[0]) + (r.mins != null ? ' \u00b7 ' + r.mins + 'm' : '') : '') + '</td></tr>').join('') + '</table>' : '<p class="legend">No requests yet today.</p>') + '</div>').join('') +
+        '</div><p class="legend"><a class="lnk" target="_blank" href="' + esc(BOOT.qrUrl) + '">Print Concierge QR codes</a></p>';
+    }
+    // --- text staff (owners only) ---
+    if (h.staffText) {
+      const st = h.staffText, pre = all ? BOOT.studios : [h.scope];
+      x += '<div class="bar">Text staff</div><details class="ckrep stx"><summary>Send a text to staff</summary>' +
+        (st.live ? '' : '<p class="legend">Texting isn’t set up yet.</p>') +
+        '<div class="stxs">' + BOOT.studios.map(s => '<label class="stc"><input type="checkbox" data-stx="' + esc(s) + '"' + (pre.indexOf(s) >= 0 ? ' checked' : '') + '> ' + esc(s) + ' <span class="legend">(' + (st.counts[s] || 0) + ')</span></label>').join('') + '</div>' +
+        '<textarea id="stxMsg" maxlength="' + st.max + '" placeholder="Message to staff"></textarea>' +
+        '<p class="legend" id="stxInfo"></p><button class="btn small" id="stxSend">Send text</button>' +
+        (st.recent.length ? '<details class="ckpast"><summary>Recent texts (' + st.recent.length + ')</summary>' + st.recent.map(r => '<div class="ck"><div class="ckh"><b>' + esc(r.by) + ' · ' + esc(r.studios) + '</b><span>' + esc(r.sent) + ' · ' + esc(r.ok) + ' of ' + esc(r.n) + ' sent</span></div><div class="ckq"><p>' + esc(r.text) + '</p></div></div>').join('') + '</details>' : '') +
+        '</details><p class="legend">Goes only to staff who turned on text alerts. Sent as “SWTHZ: … Reply STOP to opt out.” Work messages only, 7 AM to 11 PM Arizona time.</p>';
+    }
+    // --- text Christie (Jake only) ---
+    if (h.christieText) {
+      const ct = h.christieText;
+      x += '<div class="bar">Text Christie</div><details class="ckrep ctx"><summary>Send a text to Christie only</summary>' +
+        (!ct.live ? '<p class="legend">Texting isn’t set up yet.</p>' : !ct.on ? '<p class="legend">Christie has text alerts turned off.</p>' : '') +
+        '<textarea id="ctxMsg" maxlength="' + ct.max + '" placeholder="Message to Christie"></textarea>' +
+        '<p class="legend" id="ctxInfo">0/' + ct.max + ' characters</p><button class="btn small" id="ctxSend"' + (ct.on && ct.live ? '' : ' disabled') + '>Text Christie</button>' +
+        (ct.recent.length ? '<details class="ckpast"><summary>Recent (' + ct.recent.length + ')</summary>' + ct.recent.map(r => '<div class="ck"><div class="ckh"><b>To Christie</b><span>' + esc(r.sent) + (r.ok === '1' ? '' : ' · not delivered') + '</span></div><div class="ckq"><p>' + esc(r.text) + '</p></div></div>').join('') + '</details>' : '') +
+        '</details><p class="legend">Goes only to Christie, as “SWTHZ (from Jake): … Reply STOP to opt out.” Her replies go to the SWTHZ number, not your phone. 7 AM to 11 PM Arizona time.</p>';
+    }
+    // --- two columns: dates & tasks | links + bonus ---
+    x += '<div class="hcols"><div>';
+    x += '<div class="bar">Dates &amp; tasks · next 45 days</div>';
+    const items = h.items;
+    if (!items.length) x += '<p class="empty">Nothing coming up. Add a task, event or promo below.</p>';
+    let last = '';
+    x += items.map(it => {
+      const over = it.type === 'Task' && it.status !== 'done' && it.date < T, done = it.status === 'done';
+      const head = it.date !== last ? '<div class="tdh' + (it.date === T ? ' today' : '') + '">' + (it.date === T ? 'Today · ' : '') + pretty(it.date, true) + '</div>' : ''; last = it.date;
+      const where = all || it.studio !== h.scope ? '<span class="pill">' + esc(it.studio === 'All' ? 'All studios' : it.studio) + '</span>' : '';
+      return head + '<div class="hitem t-' + it.type.toLowerCase() + (done ? ' done' : '') + (over ? ' over' : '') + '">' +
+        (it.type === 'Task' ? '<input type="checkbox" aria-label="Done" data-done="' + esc(it.id) + '"' + (done ? ' checked' : '') + '>' : '<span class="dot"></span>') +
+        '<div class="t"><b>' + esc(it.title) + '</b> <span class="pill ty">' + esc(it.type) + '</span> ' + where + (over ? ' <span class="pill bad">Overdue</span>' : '') + (it.repeat ? ' <span class="pill">' + esc(it.repeat) + '</span>' : '') +
+        (it.details ? '<small>' + linkify(it.details) + '</small>' : '') + (done && it.done ? '<small>Done by ' + esc(it.done) + '</small>' : '') + '</div>' +
+        (it.auto || (!owner && (it.studio === 'All' || it.studio === 'Owners')) ? '' : '<button class="x" aria-label="Remove" data-del="' + esc(it.id) + '">×</button>') + '</div>';
+    }).join('');
+    const opts = (owner ? ['All'].concat(BOOT.studios).concat(['Owners']) : m.studios).map(s => '<option value="' + esc(s) + '"' + (s === h.scope ? ' selected' : '') + '>' + (s === 'All' ? 'All studios' : s === 'Owners' ? 'Owners only (Jake & Christie)' : esc(s)) + '</option>').join('');
+    x += '<details class="box add"><summary>+ Add a task, event or promo</summary>' +
+      '<div class="fgrid"><div><label class="label" for="hType">Type</label><select id="hType"><option>Task</option><option>Event</option><option>Promo</option><option>Deadline</option></select></div>' +
+      '<div><label class="label" for="hDate">Date</label><input type="date" id="hDate" value="' + T + '"></div>' +
+      '<div><label class="label" for="hSt">Studio</label><select id="hSt">' + opts + '</select></div>' +
+      '<div class="rep"><label class="label" for="hRep">Repeats</label><select id="hRep"><option value="">Doesn\'t repeat</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div></div>' +
+      '<label class="label" for="hTitle">Title</label><input type="text" id="hTitle" maxlength="120" placeholder="e.g. Inventory count, Black Friday presale, Payroll due">' +
+      '<label class="label" for="hDet" style="margin-top:8px">Details (optional)</label><input type="text" id="hDet" maxlength="500">' +
+      '<p class="legend">A task for “All studios” gives each studio its own copy to check off. Repeating tasks come back when checked off.</p>' +
+      '<button class="btn" id="hAdd">Add</button></details>';
+    x += '</div><div>';
+    if (h.bonus) { const B = h.bonus, R = B.rules, money = v => '$' + (v % 1 ? v.toFixed(2) : v.toLocaleString());
+      x += '<div class="box bonus"><span class="label">Manager bonus · ' + esc(B.month) + (B.upcoming ? ' (starts Nov 1)' : '') + '</span>' +
+        '<div class="bgoal"><div><b>' + money(R.revenuePay) + '</b><span>Revenue goal</span><small>Studio hits ' + money(R.revenue) + ' net revenue</small></div>' +
+        '<div><b>' + money(R.teamPay) + '</b><span>Team goal</span><small>' + Math.round(R.teamPct * 100) + '% of eligible SAs (' + R.minShifts + '+ shifts) hit their sales target</small></div></div>' +
+        '<table class="btab"><tr><th>Shifts</th><th>SA target</th></tr>' + R.tiers.map(t => '<tr><td>' + t[0] + (t[1] > 100 ? '+' : '–' + t[1]) + '</td><td>' + money(t[2]) + '</td></tr>').join('') + '</table>' +
+        '<table class="btab"><tr><th>Months in a row (both goals)</th><th>Bonus</th></tr>' + R.streak.map((v, i) => '<tr><td>' + (i + 1) + (i === R.streak.length - 1 ? '+' : '') + '</td><td>' + money(v) + '</td></tr>').join('') + '</table>' +
+        '<small>Miss a goal: still earn the part you hit; the streak restarts at month 1. Sales that count: memberships, packs and retail credited in MBO, after discounts and refunds, before tax. No intro/guest or auto-renewals.</small></div>'; }
+    const secs = []; h.links.forEach(l => { if (secs.indexOf(l.section) < 0) secs.push(l.section); });
+    x += '<div class="box links"><span class="label">Links</span>' + secs.map(sec => '<div class="lsec">' + esc(sec) + '</div>' + h.links.filter(l => l.section === sec).map(l =>
+      '<div class="lnk"><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>' + (l.studio !== 'All' && l.studio !== 'Owners' && all ? ' <span class="pill">' + esc(l.studio) + '</span>' : '') +
+      ((owner || (l.studio !== 'All' && l.studio !== 'Owners')) ? '<button class="x" aria-label="Remove link" data-rml="' + l.row + '" data-lbl="' + esc(l.label) + '">×</button>' : '') + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</div>').join('')).join('') +
+      '<details class="add"><summary>+ Add a link</summary><label class="label" for="lLbl">Name</label><input type="text" id="lLbl" maxlength="80">' +
+      '<label class="label" for="lUrl" style="margin-top:6px">Link</label><input type="text" id="lUrl" placeholder="https://">' +
+      '<div class="fgrid two"><div><label class="label" for="lSec">Section</label><select id="lSec">' + ['Daily','KPIs','Documents','Team','Other'].concat(owner ? ['Owners'] : []).map(s => '<option>' + s + '</option>').join('') + '</select></div>' +
+      '<div><label class="label" for="lSt">Studio</label><select id="lSt">' + opts + '</select></div></div>' +
+      '<button class="btn small" id="lAdd" style="margin-top:8px">Add link</button></details></div>';
+    x += '</div></div>';
+    // --- EOS detail ---
+    if (all) {
+      x += '<div class="bar">EOS by studio · last 7 days</div><div class="av"><table class="eost"><tr><th>Studio</th><th>Person-shifts</th><th>Bookings</th><th>Calls</th><th>NMS</th><th>Bk / shift</th><th>Calls / shift</th><th>Under goal</th><th>Closings</th></tr>' +
+        h.eos.map(e => { const n = e.shifts; return '<tr><td>' + esc(e.studio) + '</td><td>' + n + '</td><td>' + e.bookings + '</td><td>' + e.calls + '</td><td>' + e.nms + '</td><td' + (n && e.bookings / n < h.goals.bookings ? ' class="under"' : '') + '>' + (n ? (e.bookings / n).toFixed(1) : '–') + '</td><td' + (n && e.calls / n < h.goals.calls ? ' class="under"' : '') + '>' + (n ? Math.round(e.calls / n) : '–') + '</td><td>' + e.under + '</td><td>' + e.closings.length + '/7</td></tr>'; }).join('') + '</table></div>';
+    } else {
+      const e = h.eos[0];
+      x += '<div class="bar">EOS by person · last 7 days</div>';
+      if (!e.people.length) x += '<p class="empty">No end-of-shift numbers logged in the last 7 days.</p>';
+      else x += '<div class="av"><table class="eost"><tr><th>Name</th><th>Shifts</th><th>Bookings</th><th>Calls</th><th>NMS</th><th>Bk / shift</th><th>Calls / shift</th><th>Under goal</th></tr>' +
+        e.people.map(p => '<tr><td>' + esc(p.name) + '</td><td>' + p.shifts + '</td><td>' + p.bookings + '</td><td>' + p.calls + '</td><td>' + p.nms + '</td><td' + (p.bookings / p.shifts < h.goals.bookings ? ' class="under"' : '') + '>' + (p.bookings / p.shifts).toFixed(1) + '</td><td' + (p.calls / p.shifts < h.goals.calls ? ' class="under"' : '') + '>' + Math.round(p.calls / p.shifts) + '</td><td>' + p.under + '</td></tr>').join('') + '</table></div>';
+      if (e.reasons.length) x += '<div class="lsec">Reasons given for missing goal</div>' + e.reasons.map(r => '<div class="item"><div class="t"><b>' + esc(r.name) + '</b> · ' + pretty(r.date, true) + ' ' + esc(r.shift) + '<small>' + esc(r.text) + '</small></div></div>').join('');
+      if (e.closings.length) x += '<div class="lsec">Closing checklists</div>' + e.closings.slice().reverse().map(c => '<div class="item"><div class="t"><b>' + pretty(c.date, true) + '</b> · ' + esc(c.by) + '<small>' + c.done + ' of ' + c.total + ' checked</small></div>' + (c.missed ? '<span class="pill warn">' + c.missed + ' missed</span>' : '<span class="pill ok">Complete</span>') + '</div>').join('');
+    }
+    x += '<p class="legend">EOS numbers come from the end of shift checklist. Red = below the per-shift goal.</p>';
+    if (h.reviews) {
+      x += '<div class="bar">Listen360 reviews · last 30 days</div>';
+      if (h.groupNps) x += '<p class="legend">Group NPS (all studios, from Listen360): <b>' + esc(h.groupNps.nps) + '</b> as of ' + pretty(h.groupNps.date) + '. Studio NPS below is figured from each studio\'s reviews over the last 90 days.</p>';
+      x += '<div class="rvcols' + (all ? ' three' : '') + '">' + h.reviews.map(r => {
+        const list = all ? r.recent.filter(v => v.comment || v.type !== 'Promoter').slice(0, 8) : r.recent;
+        return '<div class="box">' + (all ? '<span class="label">' + esc(r.studio) + '</span>' : '') +
+          '<div class="rvsum"><div><b>' + (r.nps == null ? '–' : r.nps) + '</b><small>NPS</small></div><div><b>' + r.promoters + '</b><small>promoters</small></div><div><b>' + r.passives + '</b><small>passives</small></div><div><b class="' + (r.detractors ? 'under' : '') + '">' + r.detractors + '</b><small>detractors</small></div></div>' +
+          (list.length ? list.map(v => '<div class="rv t-' + v.type.toLowerCase() + '"><div class="rvh"><b>' + esc(v.customer) + '</b><span class="pill ' + (v.type === 'Promoter' ? 'ok' : v.type === 'Detractor' ? 'bad' : 'warn') + '">' + v.score + '/10</span></div>' +
+            '<small>' + pretty(v.date, true) + '</small>' + (v.comment ? '<p>' + esc(v.comment) + '</p>' : '') + '</div>').join('')
+            : '<p class="empty">No reviews in the last 30 days.</p>') +
+          (all && r.recent.length > list.length ? (k => '<p class="legend">' + k + ' more promoter review' + (k > 1 ? 's' : '') + ' with no comment. Open the studio to see all.</p>')(r.recent.length - list.length) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    if (h.bonus) {
+      const B = h.bonus, R = B.rules, money = v => '$' + v.toLocaleString();
+      const m0 = v => '$' + Math.round(v).toLocaleString();
+      x += '<div class="bar">SA sales vs target · ' + esc(B.month) + '</div><p class="legend">Studio revenue is in the cards at the top. Each SA\'s sales come from Mindbody (Sales by Rep, month to date), updated every morning. Targets come from shifts on the posted schedule; only SAs with ' + R.minShifts + '+ shifts count, and ' + Math.round(R.teamPct * 100) + '% of them need to hit their target.</p>';
+      x += '<div class="bteams' + (all ? ' three' : '') + '">' + B.teams.map(tm => {
+        const pct = tm.hasSales ? Math.min(100, tm.revenue / R.revenue * 100) : 0, teamOk = tm.eligible && tm.hitting >= tm.need;
+        return '<div class="box">' + (all ? '<span class="label">' + esc(tm.studio) + '</span>' : '') +
+        (tm.hasSales ? '' : '<p class="legend">No Mindbody sales loaded yet for this month.</p>') +
+        '<div class="kv"><span>SAs at target</span><b' + (tm.eligible && !teamOk ? ' class="under"' : '') + '>' + (tm.eligible ? tm.hitting + ' of ' + tm.eligible + ' (need ' + tm.need + ')' : '–') + '</b></div>' +
+        (tm.people.length ? '<table class="btab"><tr><th>SA</th><th>Shifts</th><th>Target</th><th>Sales</th></tr>' + tm.people.map(p => '<tr' + (p.eligible ? '' : ' class="dim"') + '><td>' + esc(p.name) + '</td><td>' + p.shifts + '</td><td>' + (p.eligible ? money(p.target) : '–') + '</td><td' + (p.hit ? ' class="hit"' : '') + '>' + (tm.hasSales ? m0(p.sales) + (p.hit ? ' ✓' : '') : '–') + '</td></tr>').join('') + '</table>'
+          : '<p class="empty">No posted shifts this month yet.</p>') +
+        (tm.unassigned ? '<p class="legend">' + m0(tm.unassigned) + ' in sales had no rep assigned in Mindbody.</p>' : '') + '</div>'; }).join('') + '</div>';
+    }
+    $('#pane').innerHTML = x;
+    // --- wiring ---
+    document.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => { this.scope = b.dataset.scope; if (this.scope !== 'All') { this.studio = this.scope; store.set('mgr_studio', this.studio); $('#st').value = this.studio; this.data = null; } this.home(); });
+    document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { this.studio = b.dataset.st; store.set('mgr_studio', this.studio); $('#st').value = this.studio; this.go(b.dataset.go); });
+    document.querySelectorAll('[data-done]').forEach(c => c.onchange = () => { c.disabled = true; call('setHubTask', K, c.dataset.done, c.checked).then(() => { toast(c.checked ? 'Done' : 'Reopened'); this.home(); }).catch(e => { c.disabled = false; c.checked = !c.checked; fail(e); }); });
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm('Remove this item?')) return; b.disabled = true; call('deleteHubItem', K, b.dataset.del).then(() => this.home()).catch(e => { b.disabled = false; fail(e); }); });
+    document.querySelectorAll('[data-rml]').forEach(b => b.onclick = () => { if (!confirm('Remove the link “' + b.dataset.lbl + '”?')) return; b.disabled = true; call('removeHubLink', K, Number(b.dataset.rml), b.dataset.lbl).then(() => this.home()).catch(e => { b.disabled = false; fail(e); }); });
+    const ckB = $('#ckSend'); if (ckB) ckB.onclick = () => { ckB.disabled = true; const v = id => ($('#ck_' + id) || {}).value || '';
+      call('submitCheckin', K, { studio: ckB.dataset.st, wins: v('wins'), problems: v('problems'), staffing: v('staffing'), need: v('need') })
+        .then(r => { toast(r.updated ? 'Check-in updated' : 'Sent to Jake'); this.home(); }).catch(e => { ckB.disabled = false; fail(e); }); };
+    document.querySelectorAll('[data-reply]').forEach(b => b.onclick = () => { b.disabled = true; const ta = document.querySelector('[data-rtxt="' + b.dataset.reply + '"]');
+      call('replyCheckin', K, b.dataset.reply, ta ? ta.value : '').then(() => { toast('Reply sent'); this.home(); }).catch(e => { b.disabled = false; fail(e); }); });
+    document.querySelectorAll('[data-nrep]').forEach(b => b.onclick = () => { b.disabled = true; const ta = document.querySelector('[data-ntxt="' + b.dataset.nrep + '"]');
+      call('replyAsmNote', K, b.dataset.nrep, ta ? ta.value : '', b.dataset.done === '1').then(() => { toast(b.dataset.done === '1' ? 'Marked handled' : 'Reply sent'); this.home(); }).catch(e => { b.disabled = false; fail(e); }); });
+    const sx = $('#stxSend'); if (sx) { const st = this.hub.staffText;
+      const pick = () => [...document.querySelectorAll('[data-stx]')].filter(c => c.checked).map(c => c.dataset.stx);
+      const upd = () => { const p = pick(), n = st.opted.filter(ss => ss.some(s => p.indexOf(s) >= 0)).length; $('#stxInfo').textContent = 'Goes to ' + n + ' staff · ' + $('#stxMsg').value.trim().length + '/' + st.max + ' characters'; return n; };
+      document.querySelectorAll('[data-stx]').forEach(c => c.onchange = upd); $('#stxMsg').oninput = upd; upd();
+      sx.onclick = () => { const p = pick(), txt = $('#stxMsg').value.replace(/\s+/g, ' ').trim(), n = upd();
+        if (!p.length) return toast('Pick at least one studio'); if (txt.length < 3) return toast('Type a message first'); if (!n) return toast('No one at those studios has text alerts on');
+        if (!confirm('Text ' + n + ' staff (' + p.join(', ') + ')?\n\n“SWTHZ: ' + txt + (/[.!?]$/.test(txt) ? '' : '.') + ' Reply STOP to opt out.”')) return;
+        sx.disabled = true; call('sendStaffText', K, { studios: p, text: txt }).then(r => { toast('Sent to ' + r.sent + ' of ' + r.total + ' staff'); this.home(); }).catch(e => { sx.disabled = false; fail(e); }); }; }
+    const cx = $('#ctxSend'); if (cx) { const ct = this.hub.christieText, msg = $('#ctxMsg');
+      msg.oninput = () => $('#ctxInfo').textContent = msg.value.trim().length + '/' + ct.max + ' characters';
+      cx.onclick = () => { const txt = msg.value.replace(/\s+/g, ' ').trim(); if (txt.length < 3) return toast('Type a message first');
+        if (!confirm('Text Christie?\n\n“SWTHZ (from Jake): ' + txt + (/[.!?]$/.test(txt) ? '' : '.') + ' Reply STOP to opt out.”')) return;
+        cx.disabled = true; call('sendChristieText', K, { text: txt }).then(() => { toast('Sent to Christie'); this.home(); }).catch(e => { cx.disabled = false; fail(e); }); }; }
+    const ty = $('#hType'), rep = $('.rep'); const syncRep = () => rep.hidden = ty.value !== 'Task'; ty.onchange = syncRep; syncRep();
+    $('#hAdd').onclick = e => { const b = e.target; b.disabled = true;
+      call('addHubItem', K, { type: ty.value, date: $('#hDate').value, studio: $('#hSt').value, repeat: $('#hRep').value, title: $('#hTitle').value, details: $('#hDet').value })
+        .then(() => { toast('Added'); this.home(); }).catch(err => { b.disabled = false; fail(err); }); };
+    $('#lAdd').onclick = e => { const b = e.target; b.disabled = true;
+      call('addHubLink', K, { label: $('#lLbl').value, url: $('#lUrl').value.trim(), section: $('#lSec').value, studio: $('#lSt').value })
+        .then(() => { toast('Link added'); this.home(); }).catch(err => { b.disabled = false; fail(err); }); };
+  },
+  /* ======== KPIs: weekly report (Sun–Sat, published Mondays) + week-to-date ======== */
+  kpi(week){
+    const m = BOOT.manager, owner = m.studios.length === BOOT.studios.length;
+    if (!this.scope || (this.scope === 'All' && !owner) || (this.scope !== 'All' && m.studios.indexOf(this.scope) < 0)) this.scope = owner ? 'All' : this.studio;
+    const scope = this.scope;
+    this.kpiWeek = week || this.kpiWeek || '';
+    $('#pane').innerHTML = '<p class="empty">Loading…</p>';
+    call('getKpi', K, scope, this.kpiWeek).then(r => { if (this.tab === 'kpi' && scope === this.scope) this.renderKpi(r, null); }).catch(fail);
+  },
+  renderKpi(r, wtd){
+    const m = BOOT.manager, owner = m.studios.length === BOOT.studios.length, all = r.scope === 'All';
+    const M = [['nms','NMS'],['introsSold','Intros sold'],['introsShowed','Intros showed'],['plusOnes','Plus ones'],['dropIns','Drop ins'],['netMembers','Net members'],['revenue','Revenue']];
+    const fmt = (k, v) => v == null ? '–' : k === 'revenue' ? '$' + Math.round(v).toLocaleString() : k === 'netMembers' ? (v > 0 ? '+' : '') + v : String(v);
+    const delta = (k, a, b) => { if (a == null || b == null) return ''; const d = a - b; if (!d) return '<span class="dl eq">same</span>'; const s = k === 'revenue' ? '$' + Math.abs(Math.round(d)).toLocaleString() : Math.abs(d); return '<span class="dl ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ ' : '▼ ') + s + '</span>'; };
+    const sum = (rows, k) => rows.some(x => x[k] == null) ? null : rows.reduce((a, x) => a + x[k], 0);
+    let x = '';
+    if (owner) x += '<div class="quick">' + ['All'].concat(BOOT.studios).map(s => '<button class="btn small ' + (s === r.scope ? '' : 'ghost') + '" data-kscope="' + esc(s) + '">' + (s === 'All' ? 'All studios' : esc(s)) + '</button>').join('') + '</div>';
+    x += '<div class="kbar"><div class="seg2"><button class="' + (wtd ? '' : 'on') + '" id="kWeek">Weekly report</button><button class="' + (wtd ? 'on' : '') + '" id="kWtd">Week to date</button></div>';
+    if (!wtd) x += '<select id="kPick" aria-label="Week">' + r.weeks.map(w => '<option value="' + w.start + '"' + (w.start === r.week.start ? ' selected' : '') + '>' + pretty(w.start) + ' – ' + pretty(w.end) + (w.published ? '' : ' (not final)') + '</option>').join('') + '</select>';
+    x += '</div>';
+    const cur = wtd ? wtd.rows : r.week.rows, prev = (wtd ? wtd.prev.rows : r.prev.rows).map(p => p.days ? p : Object.assign({}, p, { nms: null, introsSold: null, introsShowed: null, plusOnes: null, dropIns: null, netMembers: null, revenue: null }));
+    if (wtd) {
+      x += '<div class="bar">Week to date · ' + pretty(wtd.start, true) + (wtd.through ? ' – ' + pretty(wtd.through, true) : '') + '</div>';
+      x += '<p class="legend">' + (wtd.through ? 'Numbers through ' + pretty(wtd.through, true) + ' (HQ\'s daily report runs about a day behind). Arrows compare to the same days last week.' : 'No days from this week are in yet. HQ\'s daily report runs about a day behind, so check back tomorrow.') + '</p>';
+    } else {
+      x += '<div class="bar">Weekly report · ' + pretty(r.week.start, true) + ' – ' + pretty(r.week.end, true) + '</div>';
+      x += '<p class="legend">' + (r.week.published ? 'Published ' + esc(r.week.published) + '. ' : 'Not published yet: it posts Monday once Saturday\'s numbers are in. ') + 'Arrows compare to the week before (' + pretty(r.prev.start) + ' – ' + pretty(r.prev.end) + ').</p>';
+    }
+    if (!all) {
+      const c = cur[0], p = prev[0];
+      x += '<div class="ktiles">' + M.map(([k, l]) => '<div class="ktile"><small>' + l + '</small><b>' + fmt(k, c[k]) + '</b>' + delta(k, c[k], p[k]) + '<em>prev ' + fmt(k, p[k]) + '</em></div>').join('') + '</div>';
+      x += '<p class="legend">' + (c.introsSold ? 'Intro show rate ' + Math.round(c.introsShowed / Math.max(1, c.introsSold) * 100) + '% · ' : '') + 'Leads ' + c.leads + ' · Total packs ' + c.totalPacks + ' · Avg utilization ' + c.util + '%' + (c.members != null ? ' · Active members ' + c.members : '') + '</p>';
+    } else {
+      x += '<div class="av"><table class="eost ktab"><tr><th>Metric</th>' + cur.map(c => '<th>' + esc(c.studio) + '</th>').join('') + '<th>All studios</th></tr>' +
+        M.map(([k, l]) => '<tr><td>' + l + '</td>' + cur.map((c, i) => '<td><b>' + fmt(k, c[k]) + '</b> ' + delta(k, c[k], prev[i][k]) + '</td>').join('') + '<td><b>' + fmt(k, sum(cur, k)) + '</b> ' + delta(k, sum(cur, k), sum(prev, k)) + '</td></tr>').join('') + '</table></div>';
+    }
+    x += '<p class="legend">From HQ\'s daily studio report (SWTHZ Analytics). Revenue is the cash drawer total. Net members is the change in active members over the week.</p>';
+    $('#pane').innerHTML = x;
+    document.querySelectorAll('[data-kscope]').forEach(b => b.onclick = () => { this.scope = b.dataset.kscope; if (this.scope !== 'All') { this.studio = this.scope; store.set('mgr_studio', this.studio); $('#st').value = this.studio; this.data = null; } wtd ? this.kpiWtd() : this.kpi(); });
+    $('#kWeek').onclick = () => this.kpi();
+    $('#kWtd').onclick = () => this.kpiWtd();
+    const pk = $('#kPick'); if (pk) pk.onchange = () => this.kpi(pk.value);
+  },
+  kpiWtd(){
+    const scope = this.scope;
+    $('#pane').innerHTML = '<p class="empty">Pulling the latest numbers…</p>';
+    call('getKpiWtd', K, scope).then(w => { if (this.tab === 'kpi' && scope === this.scope) this.renderKpi({ scope: w.scope, weeks: [] }, w); }).catch(fail);
+  },
+  /* ======== DOCUMENTS: Prospr Training & Development library ======== */
+  docs(){
+    const total = DOCS.reduce((n, f) => n + f[1].length, 0);
+    $('#pane').innerHTML = '<div class="bar">Training &amp; Development</div>' +
+      '<p class="legend">' + total + ' articles from Prospr. Each opens in Prospr, so sign in there with your own login if asked.</p>' +
+      '<input type="text" id="dq" placeholder="Search training docs…" aria-label="Search training docs">' +
+      '<div id="dlist"></div>';
+    const draw = q => {
+      q = (q || '').trim().toLowerCase();
+      const html = DOCS.map(([folder, items]) => {
+        const hit = items.filter(([t]) => !q || t.toLowerCase().indexOf(q) >= 0 || folder.toLowerCase().indexOf(q) >= 0);
+        if (!hit.length) return '';
+        return '<div class="dfold"><div class="lsec">' + esc(folder) + ' <span class="pill">' + hit.length + '</span></div>' +
+          hit.map(([t, id]) => '<a class="dlink" href="https://app.prospr.work/a/resources/article/' + id + '" target="_blank" rel="noopener">' + esc(t) + '<span aria-hidden="true">↗</span></a>').join('') + '</div>';
+      }).join('');
+      $('#dlist').innerHTML = html || '<p class="empty">No training docs match “' + esc(q) + '”.</p>';
+    };
+    draw(''); $('#dq').oninput = e => draw(e.target.value);
+  },
+  go(t){
+    this.tab = t; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.t === t));
+    $('#mbar').hidden = PANE_ONLY.indexOf(t) >= 0;
+    const sk = $('#sticky'); if (sk) sk.remove(); $('#pane').onchange = null;
+    if (t === 'home') return this.home();
+    if (t === 'docs') return this.docs();
+    if (t === 'kpi') return this.kpi();
+    if (!this.data || this.data.studio !== this.studio || this.data.period.id !== this.period) this.load(); else this.show();
+  },
+  /* which staff can be scheduled here, and their availability for a slot */
+  status(name, iso, block){
+    if (this.data.timeOff.some(o => o.status === 'approved' && o.name === name && o.start <= iso && o.end >= iso)) return 'pto';
+    const a = this.data.avail[name];
+    if (!a) return 'none';
+    const v = dv(a.days, iso, this.studio);
+    if (v === 'any' || v === block.toLowerCase()) return 'yes';
+    return 'no';
+  },
+  build(){
+    const g = this.data, st = this.studio, ds = days(g.period);
+    const here = g.staff.filter(s => s.studios.indexOf(st) >= 0), others = g.staff.filter(s => s.studios.indexOf(st) < 0);
+    const at = {}; g.shifts.filter(s => s.studio === st).forEach(s => at[s.date + s.block + s.slot] = s);
+    let h = '<div class="layout"><div>';
+    h += g.posted ? '<p class="msg ok">Last posted ' + esc(g.posted) + '. Changes go out when you post again (only people whose shifts changed get emailed).</p>' : '<p class="msg info">Draft. Staff can\'t see it until you post.</p>';
+    h += '<p class="legend">✓ available · ✕ marked unavailable or has approved time off · ? no availability submitted. Slot 2 can start later; leave the time blank for the normal start.</p>';
+    h += ds.map((iso, i) => '<div class="gday' + (i === 7 ? ' wkstart' : '') + '"><h3>' + pretty(iso, true) + '<small>' + ['AM','PM'].map(b => b + ' ' + t12(def(st, iso, b)[0]) + '–' + t12(def(st, iso, b)[1])).join(' · ') + '</small></h3><div class="blocks">' +
+      ['AM','PM'].map(b => '<div class="blk"><span class="label">' + b + '</span>' + [1,2].map(sl => {
+        const cur = at[iso + b + sl];
+        const opt = s => { const v = this.status(s.name, iso, b); return '<option value="' + esc(s.name) + '"' + (cur && cur.name === s.name ? ' selected' : '') + '>' + (v === 'yes' ? '✓ ' : v === 'no' || v === 'pto' ? '✕ ' : '? ') + esc(s.name) + (v === 'pto' ? ' (time off)' : '') + '</option>'; };
+        const sorted = list => list.slice().sort((x, y) => { const r = n => ({ yes: 0, none: 1, no: 2, pto: 3 })[this.status(n.name, iso, b)]; return r(x) - r(y) || x.name.localeCompare(y.name); });
+        return '<div class="slot" data-k="' + iso + '|' + b + '|' + sl + '"><select aria-label="' + pretty(iso, true) + ' ' + b + ' slot ' + sl + '"><option value="">— open —</option><optgroup label="' + esc(st) + '">' + sorted(here).map(opt).join('') + '</optgroup>' + (others.length ? '<optgroup label="Other studios">' + sorted(others).map(opt).join('') + '</optgroup>' : '') + '</select>' +
+          (sl === 2 ? '<input type="time" aria-label="Start time" value="' + (cur && cur.start !== def(st, iso, b)[0] ? cur.start : '') + '">' : '') + '</div>';
+      }).join('') + '</div>').join('') + '</div></div>').join('');
+    h += '</div><aside class="side box"><span class="label">Hours this period</span><div id="tally"></div></aside></div>';
+    $('#pane').innerHTML = h;
+    document.body.insertAdjacentHTML('beforeend', '<div class="sticky" id="sticky"><div class="in"><span class="grow" id="sv">' + (this.dirty ? 'Unsaved changes' : 'All changes saved') + '</span><button class="btn ghost" id="auto">Auto-fill draft</button><button class="btn ghost" id="clr">Clear draft</button><button class="btn ghost" id="save">Save draft</button><button class="btn red" id="post">Post & email staff</button></div></div>');
+    $('#pane').onchange = () => { this.dirty = true; $('#sv').textContent = 'Unsaved changes'; this.check(); };
+    $('#save').onclick = () => this.save(false);
+    $('#auto').onclick = () => this.autoFill();
+    $('#clr').onclick = () => this.clearDraft();
+    $('#post').onclick = () => this.save(true);
+    this.check();
+  },
+  collect(){
+    const out = [];
+    document.querySelectorAll('.slot').forEach(el => {
+      const [date, block, slot] = el.dataset.k.split('|'), name = $('select', el).value, t = $('input', el);
+      if (name) out.push({ date, block, slot: +slot, name, start: t && t.value ? t.value : '' });
+    });
+    return out;
+  },
+  week(iso){ return iso < addDays(this.data.period.start, 7) ? 0 : 1; },
+  check(){
+    const st = this.studio, mine = this.collect();
+    const all = this.data.shifts.filter(s => s.studio !== st).map(s => ({ name: s.name, date: s.date, block: s.block, studio: s.studio, h: hrs(s.start, s.end) }))
+      .concat(mine.map(a => { const df = def(st, a.date, a.block); return { name: a.name, date: a.date, block: a.block, studio: st, h: hrs(a.start || df[0], df[1]) }; }));
+    const tot = {}, seen = {}, dbl = {};
+    all.forEach(s => {
+      tot[s.name] = tot[s.name] || [0, 0]; tot[s.name][this.week(s.date)] += s.h;
+      const k = s.name + s.date + s.block; if (seen[k]) dbl[k] = true; seen[k] = true;
+    });
+    document.querySelectorAll('.slot').forEach(el => {
+      const [date, block] = el.dataset.k.split('|'), name = $('select', el).value;
+      el.classList.remove('warn', 'bad'); el.title = '';
+      if (!name) return;
+      if (dbl[name + date + block]) { el.classList.add('bad'); el.title = name + ' is double-booked'; }
+      else if (this.status(name, date, block) === 'pto') { el.classList.add('bad'); el.title = name + ' has approved time off'; }
+      else if (this.status(name, date, block) === 'no') { el.classList.add('warn'); el.title = name + ' marked this unavailable'; }
+    });
+    const names = Object.keys(tot).sort();
+    const want = n => this.data.avail[n] ? this.data.avail[n].hours : null;
+    $('#tally').innerHTML = names.length ? '<table><tr><th>Name</th><th>Wk 1</th><th>Wk 2</th><th>Wants</th></tr>' + names.map(n => {
+      const w = want(n), cell = v => '<td class="' + (v > BOOT.maxHours || (w != null && v > w) ? 'over' : '') + '">' + (Math.round(v * 10) / 10) + '</td>';
+      return '<tr><td>' + esc(n) + '</td>' + cell(tot[n][0]) + cell(tot[n][1]) + '<td>' + (w == null ? '?' : w) + '</td></tr>';
+    }).join('') + '</table><p class="legend">Includes shifts at other studios. Red = over what they asked for or over ' + BOOT.maxHours + '.</p>' : '<p class="empty">No one scheduled yet.</p>';
+  },
+  save(post){
+    const list = this.collect();
+    const dbl = document.querySelectorAll('.slot.bad').length;
+    if (post && dbl && !confirm('Someone is double-booked or has approved time off. Post anyway?')) return;
+    if (post && !confirm('Post the ' + this.studio + ' schedule and email staff whose shifts are new or changed?')) return;
+    $('#save').disabled = $('#post').disabled = true;
+    const studio = this.studio, period = this.period;
+    call('saveGrid', K, studio, period, list)
+      .then(r => post ? call('postSchedule', K, studio, period).then(p => toast('Posted. Emailed ' + p.emailed + ' staff.')) : toast('Draft saved (' + r.saved + ' shifts)'))
+      .then(() => this.load())
+      .catch(e => { fail(e); $('#save').disabled = $('#post').disabled = false; });
+  },
+  clearDraft(){
+    if (!confirm('Clear every unposted shift for ' + this.studio + ' this cycle? Posted shifts stay. Unsaved changes are discarded too.')) return;
+    const B = ['#auto', '#clr', '#save', '#post']; B.forEach(x => $(x).disabled = true);
+    call('clearDraft', K, this.studio, this.period)
+      .then(r => { this.dirty = false; toast(r.removed ? 'Cleared ' + r.removed + ' draft shifts' + (r.kept ? ' · ' + r.kept + ' posted shifts kept' : '') : 'Nothing to clear'); this.load(); })
+      .catch(e => { fail(e); B.forEach(x => $(x).disabled = false); });
+  },
+  autoFill(){
+    if (!confirm('Fill the empty slots for ' + this.studio + ' from submitted availability? Names already placed stay where they are, and nothing is posted.')) return;
+    ['#auto', '#clr', '#save', '#post'].forEach(x => $(x).disabled = true);
+    const studio = this.studio, period = this.period;
+    call('saveGrid', K, studio, period, this.collect())
+      .then(() => call('autoFillDraft', K, studio, period))
+      .then(r => { toast(r.people ? 'Filled ' + r.added + ' shifts' + (r.open ? ' · ' + r.open + ' slots still open' : '') + '. Review, then post.' : 'Nobody at this studio has submitted availability yet.'); this.load(); })
+      .catch(e => { fail(e); ['#auto', '#clr', '#save', '#post'].forEach(x => $(x).disabled = false); });
+  },
+  requests(){
+    const sw = this.data.swaps, to = this.data.timeOff;
+    const rng = o => o.start === o.end ? pretty(o.start, true) : pretty(o.start, true) + ' – ' + pretty(o.end, true);
+    const tp = to.filter(o => o.status === 'pending').sort((a, b) => a.start.localeCompare(b.start));
+    let h = '<div class="bar">Time off requests</div>';
+    h += tp.length ? tp.map(o => '<div class="item"><div class="t"><b>' + esc(o.name) + '</b> · ' + rng(o) + '<small>' + (o.reason ? '“' + esc(o.reason) + '” · ' : '') + 'requested ' + esc(o.requested) + '</small></div><button class="btn small" data-took="' + o.id + '">Approve</button><button class="btn ghost small" data-tono="' + o.id + '">Deny</button></div>').join('') : '<p class="empty">No time off waiting.</p>';
+    const ta = to.filter(o => o.status === 'approved').sort((a, b) => a.start.localeCompare(b.start));
+    if (ta.length) h += '<div class="bar">Upcoming approved time off</div>' + ta.map(o => '<div class="item"><div class="t"><b>' + esc(o.name) + '</b> · ' + rng(o) + '<small>' + (o.reason ? esc(o.reason) + ' · ' : '') + 'approved by ' + esc(o.decidedBy) + '</small></div><span class="pill ok">approved</span></div>').join('');
+    h += '<div class="bar">Shift swaps waiting for approval</div>';
+    const pend = sw.filter(w => w.status === 'pending');
+    h += pend.length ? pend.map(w => '<div class="item"><div class="t"><b>' + esc(w.to) + '</b> picking up <b>' + esc(w.from) + '</b>\'s shift<small>' + pretty(w.date, true) + ' · ' + esc(w.studio) + ' ' + w.block + (w.note ? ' · “' + esc(w.note) + '”' : '') + '</small></div><button class="btn small" data-ok="' + w.id + '">Approve</button><button class="btn ghost small" data-no="' + w.id + '">Deny</button></div>').join('') : '<p class="empty">Nothing to approve.</p>';
+    const open = sw.filter(w => w.status === 'open');
+    h += '<div class="bar">Offered, no taker yet</div>' + (open.length ? open.map(w => '<div class="item"><div class="t">' + pretty(w.date, true) + ' · ' + esc(w.studio) + ' ' + w.block + '<small>offered by ' + esc(w.from) + ' on ' + esc(w.created) + '</small></div></div>').join('') : '<p class="empty">None.</p>');
+    $('#pane').innerHTML = h;
+    const go = (id, ok, b) => { b.disabled = true; call('decideSwap', K, id, ok).then(() => { toast(ok ? 'Approved. Both people were emailed.' : 'Denied. Both people were emailed.'); this.load(); }).catch(e => { b.disabled = false; fail(e); }); };
+    document.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => go(b.dataset.ok, true, b));
+    document.querySelectorAll('[data-no]').forEach(b => b.onclick = () => go(b.dataset.no, false, b));
+    const goTo = (id, ok, b) => { b.disabled = true; call('decideTimeOff', K, id, ok).then(() => { toast(ok ? 'Time off approved. They were emailed.' : 'Time off denied. They were emailed.'); this.load(); }).catch(e => { b.disabled = false; fail(e); }); };
+    document.querySelectorAll('[data-took]').forEach(b => b.onclick = () => goTo(b.dataset.took, true, b));
+    document.querySelectorAll('[data-tono]').forEach(b => b.onclick = () => goTo(b.dataset.tono, false, b));
+  },
+  availability(){
+    const g = this.data, st = this.studio, ds = days(g.period);
+    const people = g.staff.filter(s => s.studios.indexOf(st) >= 0 || g.avail[s.name] && g.avail[s.name].studios.indexOf(st) >= 0);
+    const missing = people.filter(s => !g.avail[s.name]);
+    const p = g.period;
+    let h = '<p class="msg info">' + (people.length - missing.length) + ' of ' + people.length + ' submitted · due ' + pretty(p.due, true) + ' at ' + esc(p.dueTime) + '</p>';
+    if (missing.length) h += '<p>Missing: ' + missing.map(s => esc(s.name)).join(', ') + ' <button class="btn ghost small" id="remind">Email reminder</button></p>';
+    h += '<div class="av"><table><tr><th>Name</th><th>Hrs/wk</th>' + ds.map(iso => '<th>' + DOW[d(iso).getDay()].slice(0, 2) + '<br>' + d(iso).getDate() + '</th>').join('') + '</tr>' +
+      people.map(s => { const a = g.avail[s.name]; return '<tr><td>' + esc(s.name) + '</td><td>' + (a ? a.hours : '—') + '</td>' + ds.map(iso => { const v = a && dv(a.days, iso, st); return '<td class="' + (v ? 'c-' + v : '') + '">' + (v ? (v === 'any' ? '✓' : v === 'off' ? '✕' : v.toUpperCase()) : '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+    const notes = people.filter(s => g.avail[s.name] && g.avail[s.name].notes);
+    if (notes.length) h += '<div class="bar">Notes</div>' + notes.map(s => '<div class="item"><div class="t"><b>' + esc(s.name) + '</b><small>' + esc(g.avail[s.name].notes) + '</small></div></div>').join('');
+    $('#pane').innerHTML = h;
+    const r = $('#remind'); if (r) r.onclick = () => { if (!confirm('Email a reminder to ' + missing.length + ' people?')) return; r.disabled = true; call('remindMissing', K, st, g.period.id).then(x => toast('Reminded ' + x.emailed + ' people')).catch(e => { r.disabled = false; fail(e); }); };
+  }
+};
+</script>
+</body>
+</html>
