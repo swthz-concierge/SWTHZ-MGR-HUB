@@ -348,6 +348,57 @@ body.sp-lock{overflow:hidden}
 #pulse .pill{white-space:normal;text-align:right;line-height:1.3}
 #pulse .lead{overflow-wrap:anywhere}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
+<style>/* cc-theme: managers' pages in the Command Center look */
+body.cc{--paper:#20242c;--card:#292e38;--ink:#ece8df;--muted:#adb2bf;--line:#3b4352;--bar:#323846;--bar-ink:#ece8df;--accent:#8fd0c4;--accent-soft:rgba(143,208,196,.16);--ok:#8fd0c4;--ok-soft:rgba(143,208,196,.16);--warn:#dcbb85;--warn-soft:rgba(220,187,133,.16);--danger:#e8927c;--danger-soft:rgba(232,146,124,.18);--check:#ece8df;color-scheme:dark;background:#20242c;color:#ece8df}
+body.cc,body.cc button,body.cc input,body.cc select,body.cc textarea,body.cc h1,body.cc h3,body.cc .label,body.cc .tab,body.cc .btn,body.cc .bar,body.cc th{font-family:'Jost','Montserrat','Helvetica Neue',Arial,sans-serif}
+body.cc h1,body.cc h3,body.cc .label,body.cc .tab,body.cc .btn,body.cc .bar,body.cc th,body.cc .pill{text-transform:none;letter-spacing:.02em}
+body.cc #app{max-width:none;padding:12px 22px 64px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;align-items:center}
+body.cc #app>h1{font-size:22px;font-weight:300;letter-spacing:.26em;margin:0;white-space:nowrap}
+body.cc #app>.lead{display:none}
+body.cc #app>.tabs{grid-column:2;grid-row:1;margin:0;border:0;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+body.cc .tab{flex:0 0 auto;border:0;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:400;color:var(--muted);margin:0}
+body.cc .tab[aria-selected="true"]{background:rgba(143,208,196,.2);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(143,208,196,.35)}
+body.cc .tab .n{background:var(--danger);color:#2a120b}
+body.cc #app>#mbar,body.cc #app>#pane{grid-column:1/-1}
+body.cc #mbar[hidden]{display:none}
+body.cc #pane{margin-top:12px}
+body.cc .box,body.cc .gcard,body.cc .ktile,body.cc .gday,body.cc .dfold{border:0;border-radius:16px;background:var(--card);box-shadow:none}
+body.cc .bar{background:transparent;color:var(--muted);padding:10px 2px 6px;font-size:13.5px;font-weight:500;border-radius:0}
+body.cc input,body.cc select,body.cc textarea{background:#1b1f26;color:var(--ink);border-color:var(--line)}
+body.cc .btn{background:var(--accent);border:1px solid var(--accent);color:#11302b;border-radius:999px;font-weight:500}
+body.cc .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+body.cc a{color:var(--accent)} body.cc a.btn{color:#11302b} body.cc a.btn.ghost{color:var(--ink)}
+body.cc .gsec .label{border-bottom-color:var(--line)} body.cc .gcard h3{font-weight:400;font-size:1.15rem}
+body.cc .quick{margin:0}
+body.cc.cc-home #pane{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 128px);min-height:520px}
+.cc-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;flex:none}
+.cc-tile{all:unset;box-sizing:border-box;background:var(--card);border-radius:14px;padding:9px 14px 10px;display:grid;min-width:0}
+button.cc-tile{cursor:pointer} button.cc-tile:hover{background:#323846} button.cc-tile:focus-visible{outline:2px solid var(--accent)}
+.cc-tile b{font-size:clamp(20px,1.8vw,28px);font-weight:300;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cc-tile span{font-size:13px} .cc-tile small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-tile.hot{box-shadow:inset 0 -2px 0 var(--danger)} .cc-tile.hot b{color:var(--danger)} .cc-tile.warn{box-shadow:inset 0 -2px 0 var(--warn)} .cc-tile.warn b{color:var(--warn)}
+.cc-board{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.2fr) minmax(0,1.1fr);gap:14px;min-height:0;flex:1}
+.cc-panel{background:linear-gradient(180deg,#323846 -60%,#292e38 38%);border-radius:16px;padding:12px 16px 14px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.cc-panel>h2{font-size:17px;font-weight:400;margin:2px 0 8px;font-family:'Jost',sans-serif}
+.cc-scroll{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.cc-seg{display:inline-flex;align-self:flex-start;gap:2px;background:rgba(236,232,223,.07);border-radius:999px;padding:3px;margin-bottom:8px;max-width:100%;overflow-x:auto;flex:none;scrollbar-width:none}
+.cc-seg button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border-radius:999px;color:var(--muted);white-space:nowrap}
+.cc-seg button:focus-visible{outline:2px solid var(--accent)}
+.cc-seg button[aria-selected="true"]{background:rgba(143,208,196,.2);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(143,208,196,.35)}
+.cc-seg i{font-style:normal;margin-left:6px;background:var(--danger);color:#2a120b;border-radius:999px;font-size:10.5px;font-weight:600;padding:1px 6px}
+.cc-view[hidden]{display:none}
+.cc-panel .glance,.cc-panel .cklist,.cc-panel .rvcols,.cc-panel .bteams{grid-template-columns:1fr!important;margin-top:0}
+.cc-panel .gcard{display:flex!important;flex-direction:column;background:#323846;padding:12px 14px}
+.cc-panel .box{background:#323846}
+.cc-panel #pulse>.box{background:transparent;padding:0;margin:0} .cc-panel #pulse>.box>.label{display:none}
+.cc-bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:18px;padding:0 22px;background:rgba(24,27,33,.94);font-size:13px;color:#adb2bf;z-index:5;font-family:'Jost',sans-serif}
+.cc-bar::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#e8927c,#dcbb85 30%,transparent 50%,#8fd0c4 72%,#e8927c);background-size:300% 100%;animation:ccline 80s linear infinite;opacity:.7}
+@keyframes ccline{to{background-position:300% 0}}
+.cc-bar .sp{flex:1} .cc-bar b{color:#ece8df;font-weight:400;font-size:15px;margin-right:5px} .cc-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8fd0c4;margin-right:7px} .cc-dot.old{background:#dcbb85}
+@media (max-width:1000px){body.cc.cc-home #pane{display:block;height:auto}.cc-strip{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}.cc-board{grid-template-columns:1fr}.cc-panel{margin-bottom:12px}.cc-scroll{overflow:visible}body.cc #app{display:block}body.cc #app>.tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:10px 0}.cc-bar .who{display:none}}
+@media (prefers-reduced-motion:reduce){.cc-bar::before{animation:none}}
+</style>
 <script src="config.js"></script>
 <script>
 const K = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
@@ -411,7 +462,9 @@ function pulse(scope){
     }).join('');
     const box = document.createElement('div'); box.id = 'pulse';
     box.innerHTML = '<div class="box"><span class="label">Studio pulse: leads, members and tickets</span><div class="glance' + (all ? ' three' : '') + '">' + cards + '</div></div>';
-    const quick = pane.querySelector('.quick'); if (quick) quick.after(box); else pane.prepend(box);
+    const host = document.getElementById('ccPulseBody');
+    if (host) { host.innerHTML = ''; host.appendChild(box); } else { const quick = pane.querySelector('.quick'); if (quick) quick.after(box); else pane.prepend(box); }
+    window.PULSE = { scope: scope, list: list, box: box }; document.dispatchEvent(new Event('swthz-pulse'));
   }).catch(() => {});
 }
 // Training & Development articles from Prospr Resources (SWTHZ HQ), pulled Oct 28, 2026. Links open in Prospr (managers sign in with their own Prospr login).
@@ -1160,5 +1213,98 @@ const Mgr = {
   }
 };
 </script>
+<script>/* cc-layer: Command Center style dashboard for the manager Home. Regroups the Hub's own blocks; nothing is removed. */
+(function(){
+  if (typeof Mgr === 'undefined') return;
+  var sel = { c: store.get('ccC') || 'tasks', r: store.get('ccR') || 'status' };
+  var mk = function(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  function chrome(){
+    document.body.classList.add('cc');
+    if (document.getElementById('ccBar')) return;
+    var bar = mk('div', 'cc-bar'); bar.id = 'ccBar';
+    bar.innerHTML = '<span class="who" id="ccWho"></span><span id="ccFresh"></span><span class="sp"></span><span id="ccClock"></span>';
+    document.body.appendChild(bar); tick(); setInterval(tick, 20000);
+  }
+  function tick(){
+    var t = function(tz){ return new Date().toLocaleTimeString([], { timeZone: tz, hour: 'numeric', minute: '2-digit' }); };
+    var c = document.getElementById('ccClock'); if (c) c.innerHTML = '<b>' + t('America/Phoenix') + '</b>Arizona';
+    var w = document.getElementById('ccWho'), m = (BOOT && (BOOT.manager || BOOT.asm)) || null;
+    if (w && m) w.textContent = m.name + ' · ' + (m.studios ? (m.studios.length === BOOT.studios.length ? 'all studios' : m.studios.join(', ')) : m.studio);
+    var f = document.getElementById('ccFresh'), P = window.PULSE;
+    if (f) { if (P && P.list && P.list.length) { var up = P.list.reduce(function(a, p){ return !a || p.updated < a ? p.updated : a; }, ''); var old = !up || Date.now() - new Date(up) > 3 * 3600e3; f.innerHTML = '<span class="cc-dot' + (old ? ' old' : '') + '"></span>Pulse updated ' + esc(pulseAgo(up)); } else f.textContent = ''; }
+  }
+  function strip(M){
+    var el = document.getElementById('ccStrip'), h = M.hub; if (!el || !h) return;
+    var P = window.PULSE && window.PULSE.scope === h.scope ? window.PULSE.list : null, tiles = [];
+    var tile = function(v, l, s, cls, act){ return '<' + (act ? 'button type="button" ' + act : 'div') + ' class="cc-tile ' + (cls || '') + '"><b>' + esc(v) + '</b><span>' + esc(l) + '</span><small>' + esc(s || '') + '</small></' + (act ? 'button' : 'div') + '>'; };
+    if (P) {
+      var wait = 0, oldest = 0, cont = 0, leads = 0, flag = 0, decl = 0, declN = 0;
+      P.forEach(function(p){ var d = p.data || {}, L = d.leads || {}, m = d.members || {}; (L.waiting || []).forEach(function(x){ wait++; oldest = Math.max(oldest, x.waitMin || 0); }); cont += L.contactedToday || 0; leads += L.leadsToday || 0; flag += (m.flagged || []).length; decl += m.declinedTotal || 0; declN += (m.declined || []).length; });
+      tiles.push(tile(String(wait), 'Leads waiting', wait ? 'oldest ' + pulseMin(oldest) : 'all contacted', oldest >= 60 ? 'hot' : wait ? 'warn' : ''));
+      tiles.push(tile(cont + ' of ' + leads, 'Leads contacted today', ''));
+      tiles.push(tile(String(flag), 'Members need a word', 'in today', flag ? 'warn' : ''));
+      tiles.push(tile('$' + Math.round(decl).toLocaleString(), 'Declined cards', declN + ' to recover', declN ? 'warn' : ''));
+    }
+    var reqs = 0, posted = 0; (h.sched || []).forEach(function(s){ reqs += (s.pendingSwaps || 0) + (s.pendingTimeOff || 0); if (s.next && s.next.posted) posted++; });
+    var n = (h.sched || []).length;
+    tiles.push(tile(String(reqs), 'Requests to approve', reqs ? 'swaps and time off' : 'none waiting', reqs ? 'hot' : '', 'data-cc-go="req"'));
+    tiles.push(tile(n > 1 ? posted + ' of ' + n : (posted ? 'Posted' : 'Not posted'), 'Next schedule', n > 1 ? 'studios posted' : '', posted < n ? 'warn' : '', 'data-cc-go="build"'));
+    var open = (h.items || []).filter(function(e){ return e.type === 'Task' && e.status !== 'done'; }), late = open.filter(function(e){ return e.date < h.today; }).length;
+    tiles.push(tile(String(open.length), 'Open tasks', late ? late + ' overdue' : 'none overdue', late ? 'hot' : '', 'data-cc-pick="c:tasks"'));
+    el.innerHTML = tiles.join('');
+  }
+  function panel(key, tabs, groups){
+    var p = mk('section', 'cc-panel'), seg = mk('div', 'cc-seg'), body = mk('div', 'cc-scroll');
+    seg.setAttribute('role', 'tablist');
+    if (!tabs.some(function(t){ return t[0] === sel[key]; })) sel[key] = tabs[0][0];
+    tabs.forEach(function(t){
+      var b = mk('button', '', esc(t[1]) + (t[2] ? '<i>' + t[2] + '</i>' : '')); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-cc-tab', key + ':' + t[0]); b.setAttribute('aria-selected', String(t[0] === sel[key])); seg.appendChild(b);
+      var v = mk('div', 'cc-view'); v.setAttribute('data-cc-view', key + ':' + t[0]); v.hidden = t[0] !== sel[key];
+      (groups[t[0]] || []).forEach(function(x){ v.appendChild(x); });
+      if (!v.children.length) v.innerHTML = '<p class="empty">Nothing here right now.</p>';
+      body.appendChild(v);
+    });
+    p.appendChild(seg); p.appendChild(body); return p;
+  }
+  function layout(M){
+    var pane = document.getElementById('pane'), h = M.hub; if (!pane || !h || M.tab !== 'home') return;
+    document.body.classList.add('cc-home');
+    var g = { quick: [], status: [], checkins: [], notes: [], concierge: [], texts: [], tasks: [], sales: [], links: [], eos: [], reviews: [] }, cur = 'status';
+    Array.prototype.slice.call(pane.children).forEach(function(el){
+      if (el.id === 'pulse') { el.remove(); return; }
+      if (el.classList.contains('quick')) { g.quick.push(el); return; }
+      if (el.classList.contains('hcols')) { var a = el.children[0], b = el.children[1]; if (b) Array.prototype.slice.call(b.children).forEach(function(x){ g[x.classList.contains('links') ? 'links' : 'sales'].push(x); }); if (a) g.tasks.push(a); cur = 'status'; return; }
+      if (el.classList.contains('bar')) { var t = el.textContent.trim(); cur = /^Friday check-in/i.test(t) ? 'checkins' : /^Notes from ASMs/i.test(t) ? 'notes' : /Concierge/i.test(t) ? 'concierge' : /^Text /i.test(t) ? 'texts' : /^EOS/i.test(t) ? 'eos' : /^Listen360/i.test(t) ? 'reviews' : /^SA sales/i.test(t) ? 'sales' : cur; }
+      g[cur].push(el);
+    });
+    var openTasks = (h.items || []).filter(function(e){ return e.type === 'Task' && e.status !== 'done'; }).length;
+    var C = [['tasks', 'Tasks and dates', openTasks], ['checkins', 'Check-ins'], ['notes', 'ASM notes'], ['concierge', 'Concierge'], ['texts', 'Texts']].filter(function(t){ return g[t[0]].length; });
+    var R = [['status', 'Status'], ['eos', 'End of shift'], ['reviews', 'Reviews'], ['sales', 'Bonus and sales'], ['links', 'Links']].filter(function(t){ return g[t[0]].length; });
+    var stripEl = mk('div', 'cc-strip'); stripEl.id = 'ccStrip';
+    var board = mk('div', 'cc-board');
+    var left = mk('section', 'cc-panel', '<h2>Studio pulse</h2><div class="cc-scroll" id="ccPulseBody"><p class="empty">Loading leads, members and tickets…</p></div>');
+    board.appendChild(left); if (C.length) board.appendChild(panel('c', C, g)); if (R.length) board.appendChild(panel('r', R, g));
+    pane.innerHTML = '';
+    g.quick.forEach(function(x){ pane.appendChild(x); });
+    pane.appendChild(stripEl); pane.appendChild(board);
+    var P = window.PULSE; if (P && P.scope === h.scope && P.box) { var host = document.getElementById('ccPulseBody'); host.innerHTML = ''; host.appendChild(P.box); }
+    strip(M); tick();
+  }
+  var rh = Mgr.renderHome; Mgr.renderHome = function(){ rh.apply(this, arguments); try { layout(this); } catch (e) { console.error(e); } };
+  var go = Mgr.go; Mgr.go = function(t){ document.body.classList.toggle('cc-home', t === 'home'); return go.apply(this, arguments); };
+  var mi = Mgr.init; Mgr.init = function(){ chrome(); return mi.apply(this, arguments); };
+  if (typeof ASM !== 'undefined') { var ai = ASM.init; ASM.init = function(){ chrome(); return ai.apply(this, arguments); }; }
+  document.addEventListener('swthz-pulse', function(){ try { strip(Mgr); tick(); } catch (e) {} });
+  document.addEventListener('click', function(ev){
+    var t = ev.target.closest && ev.target.closest('[data-cc-tab]');
+    if (t) { var kv = t.getAttribute('data-cc-tab').split(':'); sel[kv[0]] = kv[1]; store.set(kv[0] === 'c' ? 'ccC' : 'ccR', kv[1]);
+      document.querySelectorAll('[data-cc-tab^="' + kv[0] + ':"]').forEach(function(b){ b.setAttribute('aria-selected', String(b === t)); });
+      document.querySelectorAll('[data-cc-view^="' + kv[0] + ':"]').forEach(function(v){ v.hidden = v.getAttribute('data-cc-view') !== kv.join(':'); }); return; }
+    var gbtn = ev.target.closest && ev.target.closest('[data-cc-go]'); if (gbtn) { Mgr.go(gbtn.getAttribute('data-cc-go')); return; }
+    var pk = ev.target.closest && ev.target.closest('[data-cc-pick]'); if (pk) { var b = document.querySelector('[data-cc-tab="' + pk.getAttribute('data-cc-pick') + '"]'); if (b) b.click(); }
+  });
+})();
+</script>
+
 </body>
 </html>
