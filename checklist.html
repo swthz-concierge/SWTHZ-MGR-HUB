@@ -37,7 +37,8 @@
   <p id="sub">Member outreach for this shift</p>
 </header>
 <main>
-  <form class="gate" id="gate">
+  <p class="gate" id="wait" role="status">Opening checklist</p>
+  <form class="gate hide" id="gate">
     <label for="code">Studio passcode</label>
     <input id="code" inputmode="numeric" autocomplete="off" maxlength="40" aria-describedby="msg">
     <button id="go" type="submit">Open checklist</button>
@@ -66,18 +67,18 @@ function call(fn, ...args) {
 }
 function ago(iso) { const m = Math.round((Date.now() - new Date(iso)) / 60000); return isNaN(m) ? '' : m < 2 ? 'Updated just now' : m < 60 ? 'Updated ' + m + ' min ago' : 'Updated ' + Math.round(m / 60) + ' hr ago'; }
 if (NAMES[S] && TYPES[T]) { $('ttl').textContent = 'SWTHZ ' + NAMES[S] + ': ' + TYPES[T]; document.title = $('ttl').textContent; }
-else { $('msg').textContent = 'This link is missing its studio. Open the link from your text again.'; $('go').disabled = true; }
+else { $('wait').textContent = 'This link is incomplete. Open the link from your checklist text.'; }
 function load(code, quiet) {
   $('go').disabled = true; $('go').textContent = 'Opening'; $('msg').textContent = ''; $('msg2').textContent = '';
   return call('getChecklist', S, T, code).then((c) => {
     CODE = code; if (quiet !== 'link') mem.set(code);
     const root = $('sheet').shadowRoot || $('sheet').attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + c.css.replace(/^body\{/, ':host{display:block;') + '</style>' + c.html; $('when').textContent = ago(c.updated);
-    $('gate').classList.add('hide'); $('view').classList.remove('hide');
+    $('wait').classList.add('hide'); $('view').classList.remove('hide');
   }).catch((e) => {
     if (quiet === true) mem.drop();
-    $('gate').classList.remove('hide'); $('view').classList.add('hide');
-    $('msg').textContent = quiet === 'link' ? 'This link has expired. Open the link from your newest checklist text, or enter the studio passcode.' : quiet ? '' : e.message;
+    $('wait').classList.remove('hide'); $('view').classList.add('hide');
+    $('wait').textContent = quiet === 'link' ? 'This link has expired. Open the link from your newest checklist text.' : e.message;
   }).finally(() => { $('go').disabled = false; $('go').textContent = 'Open checklist'; });
 }
 $('gate').addEventListener('submit', (e) => { e.preventDefault(); const v = $('code').value.trim(); if (!v) { $('msg').textContent = 'Enter the studio passcode.'; return; } load(v, false); });
@@ -90,7 +91,7 @@ $('pdf').addEventListener('click', () => {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }).catch((e) => { $('msg2').textContent = e.message; }).finally(() => { b.disabled = false; b.textContent = 'Download PDF to print'; });
 });
-if (NAMES[S] && TYPES[T]) { if (LINKC) load(LINKC, 'link'); else if (mem.get()) load(mem.get(), true); }
+if (NAMES[S] && TYPES[T]) { if (LINKC) load(LINKC, 'link'); else $('wait').textContent = 'Open the link from your checklist text.'; }
 </script>
 </body>
 </html>
