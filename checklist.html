@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>SWTHZ shift checklist</title>
 <script src="config.js"></script>
 <style>
@@ -53,7 +54,7 @@
   </div>
 </main>
 <script>
-const q = new URLSearchParams(location.search), S = (q.get('s') || '').toLowerCase(), T = q.get('t') || 'open';
+const q = new URLSearchParams(location.search), S = (q.get('s') || '').toLowerCase(), T = q.get('t') || 'open', LINKC = q.get('c') || '';
 const NAMES = { sr: 'Salt River', ch: 'Chandler', pv: 'Paradise Valley' }, TYPES = { open: 'opening checklist', mid: 'midday checklist' };
 const $ = (id) => document.getElementById(id), KEY = 'swthzCl_' + S;
 const mem = { get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, drop() { try { localStorage.removeItem(KEY); } catch (e) {} } };
@@ -69,14 +70,14 @@ else { $('msg').textContent = 'This link is missing its studio. Open the link fr
 function load(code, quiet) {
   $('go').disabled = true; $('go').textContent = 'Opening'; $('msg').textContent = ''; $('msg2').textContent = '';
   return call('getChecklist', S, T, code).then((c) => {
-    CODE = code; mem.set(code);
+    CODE = code; if (quiet !== 'link') mem.set(code);
     const root = $('sheet').shadowRoot || $('sheet').attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + c.css.replace(/^body\{/, ':host{display:block;') + '</style>' + c.html; $('when').textContent = ago(c.updated);
     $('gate').classList.add('hide'); $('view').classList.remove('hide');
   }).catch((e) => {
-    if (quiet) mem.drop();
+    if (quiet === true) mem.drop();
     $('gate').classList.remove('hide'); $('view').classList.add('hide');
-    $('msg').textContent = quiet ? '' : e.message;
+    $('msg').textContent = quiet === 'link' ? 'This link has expired. Open the link from your newest checklist text, or enter the studio passcode.' : quiet ? '' : e.message;
   }).finally(() => { $('go').disabled = false; $('go').textContent = 'Open checklist'; });
 }
 $('gate').addEventListener('submit', (e) => { e.preventDefault(); const v = $('code').value.trim(); if (!v) { $('msg').textContent = 'Enter the studio passcode.'; return; } load(v, false); });
@@ -89,7 +90,7 @@ $('pdf').addEventListener('click', () => {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }).catch((e) => { $('msg2').textContent = e.message; }).finally(() => { b.disabled = false; b.textContent = 'Download PDF to print'; });
 });
-if (NAMES[S] && TYPES[T] && mem.get()) load(mem.get(), true);
+if (NAMES[S] && TYPES[T]) { if (LINKC) load(LINKC, 'link'); else if (mem.get()) load(mem.get(), true); }
 </script>
 </body>
 </html>
