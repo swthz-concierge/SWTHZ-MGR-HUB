@@ -26,7 +26,7 @@
   .msg { color:var(--ember); font-size:.9rem; min-height:1.3em; margin:10px 0 0; }
   .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:4px 0 14px; }
   .bar span { color:var(--stone); font-size:.85rem; margin-left:auto; }
-  .sheet { background:#fff; border-radius:6px; padding:22px 20px; overflow-x:auto; }
+  .sheet { background:#fff; color:#111; border-radius:6px; padding:22px 20px; overflow-x:auto; }
   .hide { display:none; }
   @media print { body { background:#fff; } header, .bar { display:none; } main { padding:0; max-width:none; } .sheet { padding:0; border-radius:0; } }
 </style>
@@ -73,7 +73,7 @@ function load(code, quiet) {
   return call('getChecklist', S, T, code).then((c) => {
     CODE = code; if (quiet !== 'link') mem.set(code);
     const root = $('sheet').shadowRoot || $('sheet').attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' + c.css.replace(/^body\{/, ':host{display:block;') + '</style>' + c.html; $('when').textContent = ago(c.updated);
+    root.innerHTML = '<style>' + c.css.replace(/(^|\})body\{/, '$1:host{display:block;color:#111;') + '</style>' + c.html; $('when').textContent = ago(c.updated);
     $('wait').classList.add('hide'); $('view').classList.remove('hide');
   }).catch((e) => {
     if (quiet === true) mem.drop();
