@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SWTHZ shift checklist</title>
+<script src="config.js"></script>
+<style>
+  :root { --ink:#20242c; --panel:#292e38; --line:#414959; --sand:#ece8df; --stone:#adb2bf; --bronze:#dcbb85; --ember:#e8927c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ink); color:var(--sand); font:16px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { padding:18px 20px 14px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:1.15rem; font-weight:600; letter-spacing:.01em; }
+  header p { margin:4px 0 0; color:var(--stone); font-size:.9rem; }
+  main { max-width:820px; margin:0 auto; padding:18px 14px 60px; }
+  .gate { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:20px; max-width:420px; margin:28px auto; }
+  .gate label { display:block; font-size:.9rem; color:var(--stone); margin-bottom:8px; }
+  .gate input { width:100%; font-size:1.3rem; letter-spacing:.2em; padding:12px; border-radius:8px; border:1px solid var(--line); background:var(--ink); color:var(--sand); }
+  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:12px 16px; cursor:pointer; background:var(--bronze); color:#20242c; }
+  button.quiet { background:transparent; color:var(--sand); border:1px solid var(--line); }
+  button:disabled { opacity:.55; cursor:default; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--bronze); outline-offset:2px; }
+  .gate button { width:100%; margin-top:12px; }
+  .msg { color:var(--ember); font-size:.9rem; min-height:1.3em; margin:10px 0 0; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:4px 0 14px; }
+  .bar span { color:var(--stone); font-size:.85rem; margin-left:auto; }
+  .sheet { background:#fff; border-radius:6px; padding:22px 20px; overflow-x:auto; }
+  .hide { display:none; }
+  @media print { body { background:#fff; } header, .bar { display:none; } main { padding:0; max-width:none; } .sheet { padding:0; border-radius:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">SWTHZ shift checklist</h1>
+  <p id="sub">Member outreach for this shift</p>
+</header>
+<main>
+  <form class="gate" id="gate">
+    <label for="code">Studio passcode</label>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="40" aria-describedby="msg">
+    <button id="go" type="submit">Open checklist</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>
+  <div id="view" class="hide">
+    <div class="bar">
+      <button id="pdf" type="button">Download PDF to print</button>
+      <button id="again" type="button" class="quiet">Refresh</button>
+      <span id="when"></span>
+    </div>
+    <p class="msg" id="msg2" role="alert"></p>
+    <div class="sheet" id="sheet"></div>
+  </div>
+</main>
+<script>
+const q = new URLSearchParams(location.search), S = (q.get('s') || '').toLowerCase(), T = q.get('t') || 'open';
+const NAMES = { sr: 'Salt River', ch: 'Chandler', pv: 'Paradise Valley' }, TYPES = { open: 'opening checklist', mid: 'midday checklist' };
+const $ = (id) => document.getElementById(id), KEY = 'swthzCl_' + S;
+const mem = { get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, drop() { try { localStorage.removeItem(KEY); } catch (e) {} } };
+let CODE = '';
+function call(fn, ...args) {
+  return fetch(window.SWTHZ_API + '?page=api', { method: 'POST', body: JSON.stringify({ fn, args }), redirect: 'follow' })
+    .then((r) => { if (!r.ok) throw new Error('The server didn\'t answer (' + r.status + '). Try again.'); return r.json(); })
+    .then((o) => { if (!o || !o.ok) throw new Error((o && o.error) || 'Something went wrong. Try again.'); return o.result; });
+}
+function ago(iso) { const m = Math.round((Date.now() - new Date(iso)) / 60000); return isNaN(m) ? '' : m < 2 ? 'Updated just now' : m < 60 ? 'Updated ' + m + ' min ago' : 'Updated ' + Math.round(m / 60) + ' hr ago'; }
+if (NAMES[S] && TYPES[T]) { $('ttl').textContent = 'SWTHZ ' + NAMES[S] + ': ' + TYPES[T]; document.title = $('ttl').textContent; }
+else { $('msg').textContent = 'This link is missing its studio. Open the link from your text again.'; $('go').disabled = true; }
+function load(code, quiet) {
+  $('go').disabled = true; $('go').textContent = 'Opening'; $('msg').textContent = ''; $('msg2').textContent = '';
+  return call('getChecklist', S, T, code).then((c) => {
+    CODE = code; mem.set(code);
+    const root = $('sheet').shadowRoot || $('sheet').attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>' + c.css.replace(/^body\{/, ':host{display:block;') + '</style>' + c.html; $('when').textContent = ago(c.updated);
+    $('gate').classList.add('hide'); $('view').classList.remove('hide');
+  }).catch((e) => {
+    if (quiet) mem.drop();
+    $('gate').classList.remove('hide'); $('view').classList.add('hide');
+    $('msg').textContent = quiet ? '' : e.message;
+  }).finally(() => { $('go').disabled = false; $('go').textContent = 'Open checklist'; });
+}
+$('gate').addEventListener('submit', (e) => { e.preventDefault(); const v = $('code').value.trim(); if (!v) { $('msg').textContent = 'Enter the studio passcode.'; return; } load(v, false); });
+$('again').addEventListener('click', () => load(CODE, false));
+$('pdf').addEventListener('click', () => {
+  const b = $('pdf'); b.disabled = true; b.textContent = 'Building PDF'; $('msg2').textContent = '';
+  call('getChecklistPdf', S, T, CODE).then((p) => {
+    const bytes = Uint8Array.from(atob(p.b64), (ch) => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a'); a.href = url; a.download = p.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }).catch((e) => { $('msg2').textContent = e.message; }).finally(() => { b.disabled = false; b.textContent = 'Download PDF to print'; });
+});
+if (NAMES[S] && TYPES[T] && mem.get()) load(mem.get(), true);
+</script>
+</body>
+</html>
