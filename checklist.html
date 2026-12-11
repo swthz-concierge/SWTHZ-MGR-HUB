@@ -27,8 +27,12 @@
   .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:4px 0 14px; }
   .bar span { color:var(--stone); font-size:.85rem; margin-left:auto; }
   .sheet { background:#fff; color:#111; border-radius:6px; padding:22px 20px; overflow-x:auto; }
+  .who { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+  .who label { color:var(--stone); font-size:.9rem; }
+  .who input { flex:1; max-width:220px; font:inherit; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:var(--ink); color:var(--sand); }
+  .tip { color:var(--stone); font-size:.85rem; margin:0 0 12px; }
   .hide { display:none; }
-  @media print { body { background:#fff; } header, .bar { display:none; } main { padding:0; max-width:none; } .sheet { padding:0; border-radius:0; } }
+  @media print { body { background:#fff; } header, .bar, .who, .tip { display:none; } main { padding:0; max-width:none; } .sheet { padding:0; border-radius:0; } }
 </style>
 </head>
 <body>
@@ -50,6 +54,8 @@
       <button id="again" type="button" class="quiet">Refresh</button>
       <span id="when"></span>
     </div>
+    <div class="who"><label for="by">Your first name</label><input id="by" autocomplete="given-name" maxlength="24"></div>
+    <p class="tip">Tap Reached, Voicemail or Texted next to a person once you have reached out. They come off the list for everyone at the studio, including the next shift.</p>
     <p class="msg" id="msg2" role="alert"></p>
     <div class="sheet" id="sheet"></div>
   </div>
@@ -59,7 +65,9 @@ const q = new URLSearchParams(location.search), S = (q.get('s') || '').toLowerCa
 const NAMES = { sr: 'Salt River', ch: 'Chandler', pv: 'Paradise Valley' }, TYPES = { open: 'opening checklist', mid: 'midday checklist' };
 const $ = (id) => document.getElementById(id), KEY = 'swthzCl_' + S;
 const mem = { get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }, drop() { try { localStorage.removeItem(KEY); } catch (e) {} } };
-let CODE = '';
+let CODE = '', BUSY = 0, WIRED = false;
+const BYKEY = 'swthzClBy';
+function who() { return $('by').value.trim(); }
 function call(fn, ...args) {
   return fetch(window.SWTHZ_API + '?page=api', { method: 'POST', body: JSON.stringify({ fn, args }), redirect: 'follow' })
     .then((r) => { if (!r.ok) throw new Error('The server didn\'t answer (' + r.status + '). Try again.'); return r.json(); })
@@ -72,8 +80,7 @@ function load(code, quiet) {
   $('go').disabled = true; $('go').textContent = 'Opening'; $('msg').textContent = ''; $('msg2').textContent = '';
   return call('getChecklist', S, T, code).then((c) => {
     CODE = code; if (quiet !== 'link') mem.set(code);
-    const root = $('sheet').shadowRoot || $('sheet').attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' + c.css.replace(/(^|\})body\{/, '$1:host{display:block;color:#111;') + '</style>' + c.html; $('when').textContent = ago(c.updated);
+    show(c);
     $('wait').classList.add('hide'); $('view').classList.remove('hide');
   }).catch((e) => {
     if (quiet === true) mem.drop();
@@ -81,6 +88,25 @@ function load(code, quiet) {
     $('wait').textContent = quiet === 'link' ? 'This link has expired. Open the link from your newest checklist text.' : e.message;
   }).finally(() => { $('go').disabled = false; $('go').textContent = 'Open checklist'; });
 }
+function show(c) {
+  const root = $('sheet').shadowRoot || $('sheet').attachShadow({ mode: 'open' });
+  root.innerHTML = '<style>' + c.css.replace(/(^|\})body\{/, '$1:host{display:block;color:#111;') + '</style>' + c.html; $('when').textContent = ago(c.updated);
+  if (!WIRED) { WIRED = true; root.addEventListener('click', tap); }
+}
+function tap(ev) {
+  const b = ev.target.closest && ev.target.closest('button'); if (!b || BUSY) return;
+  const undo = b.getAttribute('data-undo'), o = b.getAttribute('data-o'), tr = b.closest('tr'); if (!undo && !o) return;
+  if (o && !who()) { $('msg2').textContent = 'Add your first name at the top, then tap again.'; $('by').focus(); return; }
+  $('msg2').textContent = ''; BUSY = 1; if (tr) tr.className = 'going';
+  const job = undo ? call('unmarkChecklist', S, T, CODE, undo) : call('markChecklist', S, T, CODE, tr.getAttribute('data-k'), o, who());
+  job.then(show).catch((e) => { $('msg2').textContent = e.message; if (tr) tr.className = ''; }).finally(() => { BUSY = 0; });
+}
+function quietRefresh() { if (!CODE || BUSY || document.hidden || $('view').classList.contains('hide')) return; call('getChecklist', S, T, CODE).then((c) => { if (!BUSY) show(c); }).catch(() => {}); }
+try { $('by').value = localStorage.getItem(BYKEY) || ''; } catch (e) {}
+$('by').addEventListener('input', () => { try { localStorage.setItem(BYKEY, who()); } catch (e) {} });
+// Pick up what the other SAs have checked off, without anyone tapping Refresh.
+setInterval(quietRefresh, 45000);
+document.addEventListener('visibilitychange', quietRefresh);
 $('gate').addEventListener('submit', (e) => { e.preventDefault(); const v = $('code').value.trim(); if (!v) { $('msg').textContent = 'Enter the studio passcode.'; return; } load(v, false); });
 $('again').addEventListener('click', () => load(CODE, false));
 $('pdf').addEventListener('click', () => {
